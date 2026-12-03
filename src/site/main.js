@@ -35,11 +35,11 @@ import './style.css';
       f4k: 'Como trabalho', f4: 'Scrum, GitHub e comunicação clara. Curso de oratória no Clube da Fala.',
       journey: 'Trajetória',
       s1: 'alunos cadastrados no sistema da escola da Cruz Vermelha, em produção.', s2v: '4,2<small>s</small>',
-      s2: 'de latência no robô De Niro, que antes respondia em 7,5s.', s3: 'projetos publicados, de sites para clientes a ferramentas de pentest.',
+      s2: 'de latência no robô De Niro, que antes respondia em 7,5s.', s3: 'projetos, de sites para clientes a ferramentas de segurança.',
       work: 'Trabalhos selecionados', work_hint: 'Clique num projeto para ver a história completa',
       kit: 'Arsenal', contact: 'Contato', big: 'Vamos construir<br>algo juntos?', cv: 'Currículo', made: 'Feito no Rio de Janeiro',
       close: 'Fechar', prev: 'Anterior', next: 'Próximo projeto', copied: 'E-mail copiado',
-      context: 'Contexto', did: 'O que fiz', outcome: 'Resultado', role: 'Papel', stack: 'Tecnologias', links: 'Links',
+      private: 'Repositório privado', context: 'Contexto', did: 'O que fiz', outcome: 'Resultado', role: 'Papel', stack: 'Tecnologias', links: 'Links',
       filters: { all: 'Todos', sec: 'Segurança e infra', web: 'Sistemas web', client: 'Clientes' },
       cvUrl: '/cv-matheus-neves.pdf'
     },
@@ -55,11 +55,11 @@ import './style.css';
       f4k: 'How I work', f4: 'Scrum, GitHub and clear communication. Public speaking course at Clube da Fala.',
       journey: 'Journey',
       s1: 'students registered in the Red Cross school system, live in production.', s2v: '4.2<small>s</small>',
-      s2: 'latency on the De Niro robot, down from 7.5s.', s3: 'published projects, from client websites to pentest tools.',
+      s2: 'latency on the De Niro robot, down from 7.5s.', s3: 'projects, from client websites to security tools.',
       work: 'Selected work', work_hint: 'Click a project to read the full story',
       kit: 'Toolkit', contact: 'Contact', big: "Let's build<br>something together?", cv: 'Résumé', made: 'Made in Rio de Janeiro',
       close: 'Close', prev: 'Previous', next: 'Next project', copied: 'Email copied',
-      context: 'Context', did: 'What I did', outcome: 'Outcome', role: 'Role', stack: 'Stack', links: 'Links',
+      private: 'Private repository', context: 'Context', did: 'What I did', outcome: 'Outcome', role: 'Role', stack: 'Stack', links: 'Links',
       filters: { all: 'All', sec: 'Security & infra', web: 'Web systems', client: 'Clients' },
       cvUrl: '/resume-matheus-neves.pdf'
     }
@@ -72,16 +72,20 @@ import './style.css';
               en: 'Four years living in Australia. Bachelor of Software Engineering at the University of Canberra, with a cybersecurity focus, completed in December 2024.' } },
     { place: { pt: 'Canberra', en: 'Canberra' }, coord: '35.28°S 149.13°E', when: { pt: 'Jul — Nov 2024', en: 'Jul — Nov 2024' },
       title: { pt: 'Robot De Niro', en: 'Robot De Niro' },
-      text: { pt: 'Estagiário de IA e Robótica. Construí a plataforma que dava voz a um robô de teatro, com GPT-4, Whisper e Eleven Labs em tempo real. Reduzi a latência de 7,5s para 4,2s, percebida em 1,3s. O robô foi apresentado no Questacon Science Museum.',
-              en: 'AI & Robotics intern. I built the platform that gave a theatre robot its voice, running GPT-4, Whisper and Eleven Labs in real time. I cut latency from 7.5s to 4.2s, perceived at 1.3s. The robot was showcased at the Questacon Science Museum.' } },
-    { place: { pt: 'Rio de Janeiro', en: 'Rio de Janeiro' }, coord: '22.90°S 43.17°W', when: { pt: 'Fev 2026 — agora', en: 'Feb 2026 — now' },
-      title: { pt: 'Cruz Vermelha Brasileira', en: 'Brazilian Red Cross' },
-      text: { pt: 'Coordenador de Infraestrutura e Segurança da Informação. Auditei o parque tecnológico, criei protocolos de descarte seguro de dados, expandi e segmentei a rede e restabeleci a conectividade de setores críticos. No monitoramento e no CFTV IP, revoguei credenciais compartilhadas, removi contas inativas e apliquei menor privilégio. Também projetei o sistema da escola, hoje com 464 alunos.',
-              en: 'IT Infrastructure & Information Security Coordinator. I audited the hardware park, set up secure data disposal, expanded and segmented the network and restored connectivity to critical departments. On remote monitoring and IP CCTV, I revoked shared credentials, removed inactive accounts and enforced least privilege. I also designed the school system, now serving 464 students.' } },
+      text: { pt: 'Estagiário de IA e Robótica no projeto final da graduação. Construí a plataforma que dava voz a um robô de teatro, com GPT-4, Whisper e Eleven Labs em Python sobre Linux. Reduzi a latência do pipeline em tempo real de 7,5 s para 4,2 s. O robô foi apresentado no Questacon Science Museum.',
+              en: 'AI & Robotics intern on my capstone project. I built the platform that gave a theatre robot its voice, running GPT-4, Whisper and Eleven Labs in Python on Linux. I cut real-time pipeline latency from 7.5 s to 4.2 s. The robot was showcased at the Questacon Science Museum.' } },
+    { place: { pt: 'Rio de Janeiro', en: 'Rio de Janeiro' }, coord: '22.90°S 43.17°W', when: { pt: 'Fev — Jul 2026', en: 'Feb — Jul 2026' },
+      title: { pt: 'Analista de Infraestrutura e Segurança', en: 'Infrastructure & Security Analyst' },
+      text: { pt: 'Voluntário na Cruz Vermelha Brasileira. Auditei o parque tecnológico e criei protocolos de descarte seguro de dados. Expandi e segmentei a rede (L2/L3), configurei switches e pontos de acesso e restabeleci a conectividade de setores críticos. No monitoramento remoto e no CFTV IP, revoguei credenciais compartilhadas, removi contas inativas e apliquei menor privilégio.',
+              en: 'Volunteer at the Brazilian Red Cross. I audited the hardware park and set up secure data disposal. I expanded and segmented the network (L2/L3), configured switches and access points and restored connectivity to critical departments. On remote monitoring and IP CCTV, I revoked shared credentials, removed inactive accounts and enforced least privilege.' } },
+    { place: { pt: 'Rio de Janeiro', en: 'Rio de Janeiro' }, coord: '22.90°S 43.17°W', when: { pt: 'Ago 2026 — agora', en: 'Aug 2026 — now' },
+      title: { pt: 'Coordenador de Infraestrutura e Segurança', en: 'Infrastructure & Security Coordinator' },
+      text: { pt: 'Coordeno a área na Cruz Vermelha Brasileira. Estou implantando o Splunk Enterprise, com licença doada, para centralizar e analisar os logs da instituição e detectar incidentes. Mantenho o sistema da escola, em produção com 482 alunos, e desenvolvo a escola digital.',
+              en: 'I lead the area at the Brazilian Red Cross. I am deploying Splunk Enterprise, on a donated license, to centralize and analyze the organization’s logs and detect incidents. I run the school system, live with 482 students, and I am building the digital school.' } },
     { place: { pt: 'Próximo capítulo', en: 'Next chapter' }, coord: '2027', when: { pt: 'Em andamento', en: 'In progress' },
       title: { pt: 'Security+ e o próximo time', en: 'Security+ and the next team' },
-      text: { pt: 'Estou concluindo a CompTIA Security+. Procuro vagas de Analista de Segurança (SOC N1) ou de Infraestrutura e Segurança, e sigo aceitando projetos web como freelancer.',
-              en: "I'm completing CompTIA Security+. I'm looking for Security Analyst (SOC L1) or Infrastructure & Security roles, and I still take on freelance web projects." } }
+      text: { pt: 'Estou concluindo a CompTIA Security+. Procuro vaga de Analista de Segurança da Informação (SOC N1) ou de Infraestrutura e Segurança, no Rio de Janeiro ou remoto, com disponibilidade para escala, incluindo fins de semana e feriados.',
+              en: "I'm completing CompTIA Security+. I'm looking for a Security Analyst (SOC L1) or Infrastructure & Security role, in Rio de Janeiro or remote, available for shift work, including weekends and holidays." } }
   ];
 
   const PROJECTS = [
@@ -89,35 +93,46 @@ import './style.css';
       title: { pt: 'Cruz Vermelha — Gestão Escolar', en: 'Red Cross — School Management' },
       tag: { pt: 'Sistema web · em produção', en: 'Web system · in production' },
       role: { pt: 'Concepção, desenvolvimento e operação', en: 'Design, development and operations' },
-      stack: ['Node.js', 'Express', 'EJS', 'Prisma', 'PostgreSQL', 'Supabase', 'Unicopag', 'Zod'],
+      stack: ['Node.js', 'Express', 'EJS', 'Prisma', 'PostgreSQL', 'Zod', 'UnicoPag', 'Webhooks'],
       context: { pt: 'A Escola de Educação e Saúde da Cruz Vermelha Brasileira no Rio precisava receber inscrições e pagamentos online e organizar cursos, turmas e alunos num lugar só.',
                  en: 'The Brazilian Red Cross School of Education and Health in Rio needed to take enrollments and payments online and manage courses, classes and students in one place.' },
-      did: { pt: ['Inscrições online com pagamento por PIX e cartão e confirmação automática via webhook.', 'Painel administrativo para cursos, turmas, matrículas, alunos, notas e financeiro.', 'Desenvolvimento seguro: senhas com argon2id, proteção CSRF, rate limiting, validação com Zod e controle de acesso por perfil (RBAC).', 'Banimento automático por atividade suspeita e modelo de dados adequado à LGPD.'],
-             en: ['Online enrollment with PIX and card payments, confirmed automatically via webhook.', 'Admin dashboard for courses, classes, enrollments, students, grades and finances.', 'Secure by design: argon2id password hashing, CSRF protection, rate limiting, Zod input validation and role-based access control (RBAC).', 'Automatic banning on suspicious activity and a data model aligned with LGPD (Brazil’s data protection law).'] },
-      outcome: { pt: 'Em produção com 464 alunos cadastrados e crescendo desde o lançamento.', en: 'Live in production with 464 registered students and growing since launch.' },
+      did: { pt: ['Inscrições online com PIX e cartão: integração com a UnicoPag via webhook, com confirmação automática da matrícula, registro em logs e tratamento de falhas.', 'Painel administrativo para cursos, turmas, matrículas, alunos, notas e financeiro.', 'Desenvolvimento seguro: senhas com argon2id, proteção CSRF, rate limiting, validação com Zod e controle de acesso por perfil (RBAC).', 'Banimento automático por atividade suspeita e modelo de dados adequado à LGPD.'],
+             en: ['Online enrollment with PIX and card: UnicoPag integration via webhook, with automatic enrollment confirmation, logging and failure handling.', 'Admin dashboard for courses, classes, enrollments, students, grades and finances.', 'Secure by design: argon2id password hashing, CSRF protection, rate limiting, Zod input validation and role-based access control (RBAC).', 'Automatic banning on suspicious activity and a data model aligned with LGPD (Brazil’s data protection law).'] },
+      outcome: { pt: 'Em produção com 482 alunos cadastrados. A escola digital da instituição está em desenvolvimento.', en: 'Live in production with 482 registered students. The organization’s digital school is in development.' },
       links: [{ l: { pt: 'Ver ao vivo', en: 'Visit site' }, u: 'https://escola.cursoscruzvermelha.org' }] },
     { id: 'netscan', cat: 'sec', img: '/img/netscan.webp',
       title: { pt: 'NetScan', en: 'NetScan' },
-      tag: { pt: 'Segurança ofensiva · ferramenta própria', en: 'Offensive security · own tool' },
-      role: { pt: 'Projeto pessoal', en: 'Personal project' },
-      stack: ['Python', 'ThreadPoolExecutor', 'NVD/NIST API', 'CISA KEV', 'EPSS', 'Pytest', 'CVE'],
-      context: { pt: 'Uma ferramenta para a fase de reconhecimento de um pentest, que junta descoberta de hosts, varredura e pesquisa de vulnerabilidades num fluxo só.',
-                 en: 'A tool for the reconnaissance phase of a pentest that brings host discovery, scanning and vulnerability lookup into a single flow.' },
-      did: { pt: ['Descoberta de hosts na rede via ARP.', 'Varredura TCP concorrente com ThreadPoolExecutor e banner grabbing.', 'Correlação automática dos serviços encontrados com CVEs pela API da NVD/NIST.', 'Priorização das vulnerabilidades por CISA KEV e EPSS e comparação entre varreduras.', 'Relatórios em HTML, JSON e CSV, com testes em Pytest.'],
-             en: ['Host discovery over ARP.', 'Concurrent TCP scanning with ThreadPoolExecutor and banner grabbing.', 'Automatic matching of discovered services to CVEs via the NVD/NIST API.', 'Vulnerability prioritization with CISA KEV and EPSS, plus comparison between scans.', 'Reports in HTML, JSON and CSV, tested with Pytest.'] },
-      outcome: { pt: 'Código aberto no GitHub.', en: 'Open source on GitHub.' },
+      tag: { pt: 'Gestão de vulnerabilidades · ferramenta própria', en: 'Vulnerability management · own tool' },
+      role: { pt: 'Projeto pessoal · jun/2026, em andamento', en: 'Personal project · Jun 2026, ongoing' },
+      stack: ['Python', 'NVD/NIST API', 'CISA KEV', 'EPSS', 'JSON Lines', 'Pytest'],
+      context: { pt: 'Uma ferramenta em Python para descoberta de ativos e gestão de vulnerabilidades, voltada para defesa: mostra o que está exposto na rede e o que corrigir primeiro.',
+                 en: 'A Python tool for asset discovery and vulnerability management, built for defense: it shows what is exposed on the network and what to fix first.' },
+      did: { pt: ['Varredura TCP concorrente e identificação de serviços.', 'Correlação dos serviços com CVEs da NVD/NIST, priorizada por CISA KEV e EPSS.', 'Checagens não destrutivas de má configuração.', 'Comparação entre varreduras para ver o que mudou na rede.', 'Saída em JSON Lines para SIEM (Splunk, Wazuh, Elastic), além de relatórios em HTML e CSV.'],
+             en: ['Concurrent TCP scanning and service identification.', 'Matching services to NVD/NIST CVEs, prioritized with CISA KEV and EPSS.', 'Non-destructive misconfiguration checks.', 'Scan-to-scan comparison to see what changed on the network.', 'JSON Lines output for SIEM ingestion (Splunk, Wazuh, Elastic), plus HTML and CSV reports.'] },
+      outcome: { pt: 'Código aberto no GitHub, em desenvolvimento contínuo.', en: 'Open source on GitHub, under active development.' },
       links: [{ l: { pt: 'Ver código', en: 'View code' }, u: 'https://github.com/matheusnsp/NetScan' }] },
     { id: 'infra', cat: 'sec', img: '/img/uc.webp', logo: true,
       title: { pt: 'Infraestrutura segura com Windows e Linux', en: 'Secure infrastructure with Windows & Linux' },
       tag: { pt: 'Infraestrutura · projeto acadêmico', en: 'Infrastructure · academic project' },
-      role: { pt: 'Projeto na University of Canberra', en: 'University of Canberra project' },
+      role: { pt: 'Projeto na University of Canberra · 2024', en: 'University of Canberra project · 2024' },
       stack: ['Windows Server', 'Ubuntu Linux', 'Active Directory', 'Cisco CLI', 'VLAN', 'ACL', 'NAT'],
       context: { pt: 'Desenhar e implantar uma rede corporativa segura e justificar cada controle aplicado.',
                  en: 'Design and deploy a secure corporate network and justify every control applied.' },
-      did: { pt: ['Rede com Windows Server, Ubuntu Linux e Active Directory.', 'Segmentação com VLANs, ACLs e NAT em roteador Cisco com firewall.', 'Testes de conectividade e de bloqueio entre máquinas Windows e Linux.', 'Relatório técnico com a justificativa dos controles.'],
-             en: ['Network with Windows Server, Ubuntu Linux and Active Directory.', 'Segmentation with VLANs, ACLs and NAT on a Cisco router with firewall.', 'Connectivity and blocking tests across Windows and Linux machines.', 'Technical report justifying each control.'] },
+      did: { pt: ['Rede com Windows Server, Ubuntu Linux e Active Directory.', 'Segmentação com VLANs, ACLs e NAT em roteador Cisco com firewall.', 'Hardening de Windows e Linux e análise de tráfego com Wireshark.', 'Relatório técnico com a justificativa dos controles.'],
+             en: ['Network with Windows Server, Ubuntu Linux and Active Directory.', 'Segmentation with VLANs, ACLs and NAT on a Cisco router with firewall.', 'Windows and Linux hardening and traffic analysis with Wireshark.', 'Technical report justifying each control.'] },
       outcome: { pt: 'Documentado em relatório técnico.', en: 'Documented in a technical report.' },
       links: [{ l: { pt: 'Ler relatório', en: 'Read report' }, u: '/A3_Report.pdf' }] },
+    { id: 'mentor', cat: 'web', img: '/img/mentor.webp',
+      title: { pt: 'Mentor', en: 'Mentor' },
+      tag: { pt: 'App web · agente de IA', en: 'Web app · AI agent' },
+      role: { pt: 'Projeto pessoal · nov/2026, em andamento', en: 'Personal project · Nov 2026, ongoing' },
+      stack: ['PWA', 'Supabase', 'PostgreSQL', 'Row Level Security', 'pgTAP', 'Telegram'],
+      context: { pt: 'Um app web de rotina e estudos com um agente de IA (Claude) e avisos pelo Telegram, construído com segurança desde o início.',
+                 en: 'A routine and study web app with an AI agent (Claude) and Telegram notifications, built with security from the start.' },
+      did: { pt: ['Row Level Security em todas as tabelas do banco (Supabase/PostgreSQL).', 'Webhook do Telegram validado por token secreto.', 'Link de vínculo de uso único, com validade de 15 minutos.', 'Segredos fora do código e regras do banco testadas em pgTAP.'],
+             en: ['Row Level Security on every database table (Supabase/PostgreSQL).', 'Telegram webhook validated with a secret token.', 'Single-use linking link that expires in 15 minutes.', 'Secrets kept out of the code and database rules tested with pgTAP.'] },
+      outcome: { pt: 'Em desenvolvimento. O repositório é privado.', en: 'In development. The repository is private.' },
+      links: [] },
     { id: 'dash', cat: 'web', img: '/img/dash.webp',
       title: { pt: 'Dash', en: 'Dash' },
       tag: { pt: 'Full stack · finanças', en: 'Full stack · finance' },
@@ -165,11 +180,12 @@ import './style.css';
   ];
 
   const KIT = [
-    { k: { pt: 'Segurança', en: 'Security' }, items: { pt: ['IAM', 'Active Directory', 'Hardening Windows e Linux', 'LGPD', 'OWASP', 'Descarte seguro de dados', 'Gestão de riscos'], en: ['IAM', 'Active Directory', 'Windows & Linux hardening', 'LGPD', 'OWASP', 'Secure data disposal', 'Risk management'] } },
-    { k: { pt: 'Redes', en: 'Networking' }, items: { pt: ['TCP/IP', 'Wireshark', 'VLANs L2/L3', 'Cisco ACL e NAT', 'Monitoramento', 'Enumeração de ativos'], en: ['TCP/IP', 'Wireshark', 'L2/L3 VLANs', 'Cisco ACL & NAT', 'Monitoring', 'Asset enumeration'] } },
-    { k: { pt: 'Desenvolvimento', en: 'Development' }, items: { pt: ['Python', 'JavaScript', 'Java', 'React', 'Node.js e Express', 'PostgreSQL e Prisma', 'Supabase'], en: ['Python', 'JavaScript', 'Java', 'React', 'Node.js & Express', 'PostgreSQL & Prisma', 'Supabase'] } },
-    { k: { pt: 'Ferramentas', en: 'Tools' }, items: { pt: ['Linux', 'Windows Server', 'Docker', 'Git e GitHub', 'Bash e PowerShell', 'Vercel e Netlify'], en: ['Linux', 'Windows Server', 'Docker', 'Git & GitHub', 'Bash & PowerShell', 'Vercel & Netlify'] } }
+    { k: { pt: 'Monitoramento', en: 'Monitoring' }, items: { pt: ['Splunk (em implantação)', 'Análise de logs', 'Wireshark', 'Descoberta de ativos', 'CVE e CVSS', 'CISA KEV e EPSS'], en: ['Splunk (deploying)', 'Log analysis', 'Wireshark', 'Asset discovery', 'CVE & CVSS', 'CISA KEV & EPSS'] } },
+    { k: { pt: 'Identidade e redes', en: 'Identity & networks' }, items: { pt: ['IAM e RBAC', 'Active Directory', 'Menor privilégio', 'TCP/IP e VLANs L2/L3', 'Cisco ACL e NAT', 'Hardening Windows e Linux'], en: ['IAM & RBAC', 'Active Directory', 'Least privilege', 'TCP/IP & L2/L3 VLANs', 'Cisco ACL & NAT', 'Windows & Linux hardening'] } },
+    { k: { pt: 'Desenvolvimento seguro', en: 'Secure development' }, items: { pt: ['OWASP e LGPD', 'Python', 'Node.js e TypeScript', 'PostgreSQL e Prisma', 'Supabase e RLS', 'React'], en: ['OWASP & LGPD', 'Python', 'Node.js & TypeScript', 'PostgreSQL & Prisma', 'Supabase & RLS', 'React'] } },
+    { k: { pt: 'Ferramentas', en: 'Tools' }, items: { pt: ['Linux', 'Windows Server', 'Docker', 'Git e GitHub', 'Bash e PowerShell', 'Vercel'], en: ['Linux', 'Windows Server', 'Docker', 'Git & GitHub', 'Bash & PowerShell', 'Vercel'] } }
   ];
+
 
   let lang = null;
   try { lang = localStorage.getItem('mn-lang'); } catch (e) {}
@@ -258,7 +274,7 @@ import './style.css';
           <dl>
             <div><dt class="mono muted">${t.role}</dt><dd>${p.role[lang]}</dd></div>
             <div><dt class="mono muted">${t.stack}</dt><dd class="stack">${p.stack.map(s => `<span>${s}</span>`).join('')}</dd></div>
-            <div><dt class="mono muted">${t.links}</dt><dd class="links">${p.links.map(l => `<a class="btn sm" href="${l.u}" target="_blank" rel="noopener">${l.l[lang]} ↗</a>`).join('')}</dd></div>
+            <div><dt class="mono muted">${t.links}</dt><dd class="links">${p.links.length ? p.links.map(l => `<a class="btn sm" href="${l.u}" target="_blank" rel="noopener">${l.l[lang]} ↗</a>`).join('') : `<span class="muted">${t.private}</span>`}</dd></div>
           </dl>
         </aside>
         <div class="case-main">
