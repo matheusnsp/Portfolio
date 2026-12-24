@@ -56,24 +56,31 @@ const show = i => {
 };
 const sheet = i => {
   at = (i + PROJECTS.length) % PROJECTS.length; const p = PROJECTS[at], s = S[lang];
-  $('#sheet-body').innerHTML = `<div class="head"><div><h3 id="sheet-title">${name(p)}</h3><p>${p.tag[lang]}</p></div><button class="x" type="button" data-x aria-label="${s.close}">×</button></div><div class="shot${frame(p)}"><img src="${p.img}" alt=""></div>
-  <div class="body"><div><section><h4>${s.role}</h4>${p.role[lang]}</section><section><h4>${s.stack}</h4>${p.stack.join(', ')}</section><section><h4>${s.links}</h4>${p.links.map(l => `<a href="${l.u}" target="_blank" rel="noopener">${l.l[lang]}</a>`).join(' ') || s.priv}</section></div><div><section><p>${p.context[lang]}</p></section><section><h4>${s.did}</h4><ul>${p.did[lang].map(d => `<li>${d}</li>`).join('')}</ul></section><section><h4>${s.out}</h4><p>${p.outcome[lang]}</p></section></div></div>
-  <div class="foot"><button type="button" class="btn" data-go="-1">${s.prev}</button><button type="button" class="btn" data-go="1">${s.next}</button></div>`; dlg.scrollTop = 0;
+const near = d => name(PROJECTS[(at + d + PROJECTS.length) % PROJECTS.length]);
+  $('#sheet-body').innerHTML = `<div class="bar"><span>${at + 1} / ${PROJECTS.length}</span><button class="x" type="button" data-x aria-label="${s.close}">×</button></div>
+  <div class="head"><h3 id="sheet-title" tabindex="-1" autofocus>${name(p)}</h3><p>${p.tag[lang]}</p></div><div class="shot${frame(p)}"><img src="${p.img}" alt=""></div>
+  <div class="body"><div class="tale"><p class="intro">${p.context[lang]}</p><section><h4>${s.did}</h4><ul>${p.did[lang].map(d => `<li>${d}</li>`).join('')}</ul></section><section><h4>${s.out}</h4><p>${p.outcome[lang]}</p></section></div>
+  <div class="facts"><section><h4>${s.role}</h4><p>${p.role[lang]}</p></section><section><h4>${s.stack}</h4><p>${p.stack.join(', ')}</p></section><section><h4>${s.links}</h4><p class="go">${p.links.map(l => `<a class="btn" href="${l.u}" target="_blank" rel="noopener">${l.l[lang]}</a>`).join('') || s.priv}</p></section></div></div>
+  <div class="foot"><button type="button" data-go="-1"><small>${s.prev}</small>${near(-1)}</button><button type="button" data-go="1"><small>${s.next}</small>${near(1)}</button></div>`; dlg.scrollTop = 0;
 };
 
 /* rolagem suave; com "Reduzir movimento" a cena continua seguindo a rolagem, mas sem inércia */
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, lenis = !calm && MOUSE ? new Lenis({ lerp: .09 }) : null;
 const go = y => lenis ? lenis.scrollTo(y, { duration: 1.5 }) : scrollTo({ top: y, behavior: 'smooth' }), topOf = e => e.getBoundingClientRect().top + scrollY;
-const shut = () => { if (!dlg.open || dlg.classList.contains('bye')) return; dlg.classList.add('bye'); setTimeout(() => { dlg.classList.remove('bye'); dlg.close(); }, 480); };
+// o projeto entra no histórico: o gesto de voltar fecha o projeto em vez de sair do site
+const tint = c => { $('meta[name=theme-color]').content = c; };
+const shut = () => { if (dlg.open && history.state?.sheet) history.back(); else hide(); };
+addEventListener('popstate', () => { if (dlg.open) hide(); });
+const hide = () => { if (!dlg.open || dlg.classList.contains('bye')) return; dlg.classList.add('bye'); setTimeout(() => { dlg.classList.remove('bye'); dlg.close(); }, 380); };
 document.addEventListener('click', e => {
   const f = s => e.target.closest(s), o = f('[data-open]'), g = f('[data-go]'), r = f('[data-req]'), a = f('a[href^="#"]');
   if (a) { e.preventDefault(); go(a.hash === '#top' ? 0 : topOf($(a.hash))); }
   else if (r && innerWidth <= 900) { chosen = true; show(+r.dataset.req); }
   else if (r) { const b = $('.flow'); go(topOf(b) + (b.offsetHeight - innerHeight) * (+r.dataset.req + .5) / 5); }
-  else if (o) { peek(); sheet(+o.dataset.open); dlg.showModal(); lenis?.stop(); root.style.overflow = 'hidden'; }
+  else if (o) { peek(); sheet(+o.dataset.open); dlg.showModal(); history.pushState({ sheet: 1 }, ''); tint('#ffffff'); lenis?.stop(); root.style.overflow = 'hidden'; }
   else if (g) sheet(at + +g.dataset.go); else if (f('[data-x]')) shut();
 });
-dlg.setAttribute('data-lenis-prevent', ''); dlg.addEventListener('cancel', e => { e.preventDefault(); shut(); }); dlg.addEventListener('close', () => { root.style.overflow = ''; lenis?.start(); });
+dlg.setAttribute('data-lenis-prevent', ''); dlg.addEventListener('cancel', e => { e.preventDefault(); shut(); }); dlg.addEventListener('close', () => { root.style.overflow = ''; tint('#0d0e10'); if (!MOUSE) document.activeElement?.blur(); lenis?.start(); });
 dlg.addEventListener('keydown', e => { if (e.key === 'ArrowRight') sheet(at + 1); if (e.key === 'ArrowLeft') sheet(at - 1); });
 $('#lang').addEventListener('click', () => { lang = lang === 'pt' ? 'en' : 'pt'; try { localStorage.setItem('mn-lang', lang); } catch { /* sem armazenamento */ } render(); measure(); });
 $('#copy').addEventListener('click', async () => { try { await navigator.clipboard.writeText('matheusn.dev@gmail.com'); $('#said').textContent = S[lang].copied; } catch { getSelection().selectAllChildren($('#copy')); } });
