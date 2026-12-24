@@ -95,12 +95,14 @@ const measure = () => {
   const y = scrollY, B = e => { const r = e.getBoundingClientRect(); return { e, top: r.top + y, height: r.height }; };
   box = { hero: B(hero), think: B(think), flow: B(flow), path: B(path), foot: B(foot), big: B($('#big')), end: root.scrollHeight - innerHeight, w: innerWidth, h: innerHeight, c: $('#scene').clientHeight };
   box.days = days.map(B); bigs = $$('.big').map(B); jobs = $$('#jobs li').map(B); spans = [...$('#thought').children];
+  // no celular, retrato e globo ocupam o espaço que o texto deixa livre
+  box.nav = nav.offsetHeight; box.say = say.offsetTop; box.text = Math.min(...jobs.map(j => j.e.offsetTop));
   const st = flow.firstElementChild.getBoundingClientRect(); gates = $$('#gates li').map(g => { const r = g.getBoundingClientRect(); return { left: r.left, top: r.top - st.top, width: r.width, height: r.height }; });
 };
 const rel = b => { const top = b.top - scrollY; return { top, bottom: top + b.height, height: b.height }; };
 // só escreve no estilo quando o valor muda
 const memo = new WeakMap(), put = (e, k, v) => { let o = memo.get(e); if (!o) memo.set(e, o = {}); if (o[k] === v) return; o[k] = v; k[0] === '-' ? e.style.setProperty(k, v) : e.style[k] = v; };
-const now = { on: true, u }; let begun = 0, lens = 0, gate = null, spin = 149.13, arc = 0;
+const now = { on: true, u }; let begun = 0, lens = 0, gate = null, spin = 149.13, arc = 0, glide = 0;
 const through = b => clamp((scrollY - b.top) / (b.height - box.h));
 let before = 0;
 const direct = t => {
@@ -109,31 +111,34 @@ const direct = t => {
   const w = box.w, innerHeight = box.h, h = box.c, asp = w / h, tall = w <= 900, X = v => (v / w * 2 - 1) * asp, Y = v => 1 - v / h * 2;
   put(nav, '--read', clamp(scrollY / box.end).toFixed(4));
   nav.classList.toggle('day', box.days.some(d => { const r = rel(d); return r.top < 36 && r.bottom > 36; }));
-  bigs.forEach(b => put(b.e, '--p', ease(clamp((innerHeight - rel(b).top) / (innerHeight * .75))).toFixed(3)));
+  bigs.forEach(b => tall ? rel(b).top < innerHeight * .85 && b.e.classList.add('seen') : put(b.e, '--p', ease(clamp((innerHeight - rel(b).top) / (innerHeight * .75))).toFixed(3)));
   if (row) { const e = document.elementFromPoint(m.px, m.py); if (!e?.closest('.item')) peek(); }
-  const H = through(box.hero), F = rel(box.flow), K = rel(box.path), E = rel(box.foot);
+  // no toque a cena desliza até a posição do dedo, em vez de pular junto com ele
+  const real = through(box.hero); glide = tall ? glide + (real - glide) * soft(.16) : real;
+  const H = glide, F = rel(box.flow), K = rel(box.path), E = rel(box.foot);
   now.on = !dlg.open && !box.days.some(d => { const r = rel(d); return r.top <= 0 && r.bottom >= innerHeight; });
   // abertura: os pontos montam o rosto e a foto nítida assume
   const s = begun ? (t - begun) / 1000 : 0; u.A = clamp(s / 2.1); u.Show = ease(clamp((s - 1.5) / 1.3)) * (1 - clamp((H - .10) / .28));
-  const ph = tall ? h * (h < 720 ? .56 : .72) : h * 1.13, pw = ph * 1023 / 1537, cx = tall ? w / 2 : Math.max(w - pw * .5 - w * .015, w * .7), top = tall ? h * .015 : 0; u.Low = tall ? .58 : .97;
+  const ph = tall ? Math.min(box.say / .8, w * 1.62) : h * 1.13, pw = ph * 1023 / 1537, cx = tall ? w / 2 : Math.max(w - pw * .5 - w * .015, w * .7), top = tall ? Math.max(0, box.say / .8 - ph) * .7 : 0; u.Low = tall ? .58 : .97;
   u.Rect = [X(cx), Y(top + ph / 2), pw / h * 2, ph / h * 2];
-  const out = clamp((H - .12) / .4); put(say, 'opacity', (1 - out).toFixed(3)); put(say, 'transform', `translate3d(0,${(-out * 90).toFixed(1)}px,0)`); if (root.classList.contains('flat')) put($('#scene'), 'opacity', (1 - out).toFixed(3)); put(say, 'visibility', out >= 1 ? 'hidden' : 'visible');
+  const out = clamp((H - .12) / .4); put(say, 'opacity', (1 - out).toFixed(3)); if (!tall) put(say, 'transform', `translate3d(0,${(-out * 90).toFixed(1)}px,0)`); if (root.classList.contains('flat')) put($('#scene'), 'opacity', (1 - out).toFixed(3)); put(say, 'visibility', out >= 1 ? 'hidden' : 'visible');
   // forma: retrato, tráfego, controles; depois o globo e a planície trocam escondidos atrás das seções claras
-  const toGates = clamp(1 - F.top / (innerHeight * .9)); u.S = E.top < innerHeight ? 4 : K.top < innerHeight ? 3 : F.top < innerHeight * .9 ? 1 + toGates * .9999 : clamp((H - .34) / .66) * .9999;
+  const was = u.S, toGates = clamp(1 - F.top / (innerHeight * .9)); u.S = E.top < innerHeight ? 4 : K.top < innerHeight ? 3 : F.top < innerHeight * .9 ? 1 + toGates * .9999 : clamp((H - .34) / .66) * .9999;
   if (F.top <= 0 && u.S < 2) u.S = 2;
+  if (tall && u.S <= 2 && was <= 2 && Math.abs(u.S - was) > .002) u.S = was + (u.S - was) * soft(.16);
   const R = through(box.think); spans.forEach((e, i) => put(e, 'opacity', (.13 + .87 * clamp(R * 1.45 * spans.length - i)).toFixed(2)));
   const r = rel(box.think); put(spans[0].parentNode, 'opacity', (clamp((innerHeight - r.top) / innerHeight * 2 - 1) * clamp((r.bottom - innerHeight * .35) / (innerHeight * .5))).toFixed(3));
   // controles: a posição vem dos próprios elementos da página
   if (F.top < innerHeight && F.bottom > 0) {
     show(Math.min(4, Math.floor(through(box.flow) * 5))); const stop = S[lang].reqs[step][1], b = gates[Math.min(stop, 4)], mid = b.top + b.height / 2, off = F.top > 0 ? F.top : Math.min(0, F.bottom - innerHeight);
-    u.Vert = +tall; const goal = tall ? -Y(mid) : X(b.left); gate = gate === null ? goal : gate + (goal - gate) * soft(.09); u.Gate = gate + (tall ? off / h * 2 : 0); u.Block += ((stop < 5) - u.Block) * soft(.07);
-    u.Band = tall ? [X(b.width * .56), 0, b.width / h * .72, 0] : [0, Y(mid + off), b.height / h * .8, 0];
+    u.Vert = +tall; const goal = tall ? -Y(mid) : X(b.left); gate = gate === null ? goal : gate + (goal - gate) * soft(.09); u.Gate = gate; u.Block += ((stop < 5) - u.Block) * soft(.07);
+    u.Band = tall ? [X(b.width * .56), -off / h * 2, b.width / h * .72, 0] : [0, Y(mid + off), b.height / h * .8, 0];
   }
   // globo: gira de Canberra ao Rio pelo Pacífico
   if (K.top < innerHeight && K.bottom > 0) {
-    const i = jobs.reduce((a, l, k) => rel(l).top < innerHeight * (tall ? .6 : .5) ? k : a, -1); if (i !== job) { job = i; jobs.forEach((l, k) => l.e.classList.toggle('at', k === i)); }
-    const rio = rel(jobs[2]), goal = clamp((innerHeight * 1.15 - rio.top) / (innerHeight * .8)); arc += (goal - arc) * soft(.06); spin += (149.13 + 167.7 * ease(goal) - spin) * soft(.06);
-    u.Arc = arc; u.Spin = [(spin + Math.sin(t / 4000) * 3 + (m.on ? m.tx * 4 : 0)) * Math.PI / 180, -(24 + 14 * Math.sin(Math.PI * clamp(arc))) * Math.PI / 180]; u.Globe = tall ? (h < 720 ? [0, .53, .27, 0] : [0, .42, Math.min(asp * .86, .5), 0]) : [asp * .46, 0, Math.min(.8, asp * .5), 0];
+    const lap = through(box.path) * 6, i = tall ? Math.min(4, Math.floor(lap) - 1) : jobs.reduce((a, l, k) => rel(l).top < innerHeight * .5 ? k : a, -1); if (i !== job) { job = i; jobs.forEach((l, k) => l.e.classList.toggle('at', k === i)); path.classList.toggle('told', i >= 0); }
+    const rio = rel(jobs[2]), goal = tall ? clamp((lap - 2.5) / .8) : clamp((innerHeight * 1.15 - rio.top) / (innerHeight * .8)); arc += (goal - arc) * soft(.06); spin += (149.13 + 167.7 * ease(goal) - spin) * soft(.06);
+    u.Arc = arc; u.Spin = [(spin + Math.sin(t / 4000) * 3 + (m.on ? m.tx * 4 : 0)) * Math.PI / 180, -(24 + 14 * Math.sin(Math.PI * clamp(arc))) * Math.PI / 180]; const room = box.text - box.nav, rad = Math.min(room * .46, w * .43); u.Globe = tall ? [0, Y(box.nav + room / 2 + Math.min(0, K.bottom - innerHeight)), rad / h * 2, 0] : [asp * .46, 0, Math.min(.8, asp * .5), 0];
   }
   const f = soft(.14); m.x += (m.tx - m.x) * f; m.y += (m.ty - m.y) * f; lens += ((m.on && u.S < 1.05 && s > 3 ? 1 : 0) - lens) * soft(.08); u.Mouse = [m.x, m.y, lens];
 };

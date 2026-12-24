@@ -23,9 +23,9 @@ void form(float s, out vec3 p, out float z, out vec4 c){
     float L = Vert>.5 ? 1. : Asp, v = .07+.05*fract(lane*13.7), u = fract((pack+aR.z*.55)/7.+fract(sin(lane*78.2)*431.7)+T*v), m = (u-.5)*2.3*L, w = (lane-.5)*2.;
     bool bad = id>.70; float hit = bad ? Block*max(0.,m-Gate) : 0.; m -= hit; w = w*Band.z;
     float side = aR.w>.5?1.:-1.; w += side*hit*(.25+aR.z*.9)*(Vert>.5?.35:.55); m -= hit*.35*aR.w;
-    p = Vert>.5 ? vec3(Band.x+w, -m, 0.) : vec3(m, Band.y+w, 0.); z = bad ? 1.75 : 1.2;
+    p = Vert>.5 ? vec3(Band.x+w, Band.y-m, 0.) : vec3(m, Band.y+w, 0.); z = bad ? 1.75 : 1.2;
     c = vec4(bad ? mix(ICE,RED,Block) : ICE, bad ? .95*exp(-hit*3.2) : .26+.4*id);
-    if(Vert>.5) c.a *= smoothstep(-.58,-.40,m)*smoothstep(.72,.60,m);
+    if(Vert>.5) c.a *= smoothstep(-.44,-.26,m)*smoothstep(.72,.60,m);
   } else if(s < 3.5){
     float sy = sin(Spin.x), cy = cos(Spin.x), sx = sin(Spin.y), cx = cos(Spin.y); vec3 g = aG;
     g = vec3(g.x*cy-g.z*sy, g.y, g.x*sy+g.z*cy); g = vec3(g.x, g.y*cx-g.z*sx, g.y*sx+g.z*cx);
@@ -69,13 +69,14 @@ export function Scene(canvas, get) {
   const flat = () => document.documentElement.classList.add('flat');
   if (!gl) { flat(); return { ready: Promise.resolve() }; }
   const prog = (v, f) => { const p = gl.createProgram(); for (const [t, s] of [[gl.VERTEX_SHADER, v], [gl.FRAGMENT_SHADER, f]]) { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(o)); gl.attachShader(p, o); }
-    gl.linkProgram(p); const u = {}; for (let i = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i--;) { const n = gl.getActiveUniform(p, i).name; u[n] = gl.getUniformLocation(p, n); } return { p, u }; };
+    gl.linkProgram(p); const u = {}; for (let i = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i--;) { const n = gl.getActiveUniform(p, i).name; u[n] = gl.getUniformLocation(p, n); } // posições guardadas: perguntar à placa a cada quadro trava o Safari
+    const at = {}; for (let i = gl.getProgramParameter(p, gl.ACTIVE_ATTRIBUTES); i--;) { const n = gl.getActiveAttrib(p, i).name; at[n] = gl.getAttribLocation(p, n); } return { p, u, at }; };
   const pts = prog(VERT, FRAG), pic = prog(PV, PF); let n = 0, fixed = 0, share = 1, tex, bufs, quad;
   const buf = a => { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(a), gl.STATIC_DRAW); return b; };
   const load = src => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });
   const vec = (lon, lat, r = 1) => { lon *= Math.PI / 180; lat *= Math.PI / 180; return [Math.cos(lat) * Math.sin(lon) * r, Math.sin(lat) * r, Math.cos(lat) * Math.cos(lon) * r]; };
   const build = (small, photo) => {
-    const W = innerWidth < 900 ? 175 : 270, H = Math.round(W * small.height / small.width), c = document.createElement('canvas'); c.width = W; c.height = H;
+    const W = innerWidth <= 900 ? 160 : 270, H = Math.round(W * small.height / small.width), c = document.createElement('canvas'); c.width = W; c.height = H;
     const x = c.getContext('2d'); x.drawImage(small, 0, 0, W, H); const d = x.getImageData(0, 0, W, H).data;
     const raw = atob(GLOBE), land = new Int16Array(Uint8Array.from(raw, k => k.charCodeAt(0)).buffer), P = [], C = [], G = [], R = [], rnd = Math.random;
     const add = (p, col, g) => { P.push(...p); C.push(...col); G.push(...g); R.push(rnd(), rnd(), rnd(), rnd()); };
@@ -96,19 +97,19 @@ export function Scene(canvas, get) {
     for (const [k, v] of [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, gl.LINEAR]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
   };
   // resolução cai sozinha se o aparelho não acompanhar
-  let q = Math.min(devicePixelRatio, 2), slow = 0, last = 0;
+  const touch = matchMedia('(pointer: coarse)').matches, low = touch ? 1.2 : .9; let q = Math.min(devicePixelRatio, touch ? 1.75 : 2), slow = 0, last = 0;
   const size = () => { canvas.width = canvas.clientWidth * q; canvas.height = canvas.clientHeight * q; gl.viewport(0, 0, canvas.width, canvas.height); };
   new ResizeObserver(size).observe(canvas); size();
   canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); n = 0; flat(); });
-  const bind = (p, list) => { for (const [name, k, b] of list) { const l = gl.getAttribLocation(p, name); if (l < 0) continue; gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, k, gl.FLOAT, false, 0, 0); } };
+  const bind = (p, list) => { for (const [name, k, b] of list) { const l = p.at[name]; if (l === undefined) continue; gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, k, gl.FLOAT, false, 0, 0); } };
   const draw = t => {
     const s = get(); if (!n || !s.on) { last = 0; return; }
-    if (last && t - last < 200) { slow = t - last > 21 ? slow + 1 : Math.max(0, slow - .5); if (slow > 20) { slow = 0; if (share > .62) share -= .13; else if (q > .9) { q *= .85; size(); } } } last = t;
+    if (last && t - last < 200) { slow = t - last > 21 ? slow + 1 : Math.max(0, slow - .5); if (slow > 20) { slow = 0; if (share > .62) share -= .13; else if (q > low) { q *= .85; size(); } } } last = t;
     gl.clearColor(.051, .055, .063, 1); gl.clear(gl.COLOR_BUFFER_BIT); gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
     const asp = canvas.width / canvas.height, set = (u, o) => { for (const k in o) { const v = o[k]; if (!(k in u)) continue; typeof v === 'number' ? gl.uniform1f(u[k], v) : gl[`uniform${v.length}fv`](u[k], v); } };
     const all = { ...s.u, T: t / 1000, Asp: asp, Px: canvas.height / 900 * (asp < .8 ? 1.5 : 1.5) };
-    gl.useProgram(pts.p); bind(pts.p, bufs); set(pts.u, all); gl.drawArrays(gl.POINTS, 0, fixed + Math.floor((n - fixed) * share));
-    if (s.u.Show > .001) { for (let i = 0; i < 8; i++) gl.disableVertexAttribArray(i); gl.useProgram(pic.p); bind(pic.p, [['q', 2, quad]]); set(pic.u, all); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); }
+    gl.useProgram(pts.p); bind(pts, bufs); set(pts.u, all); gl.drawArrays(gl.POINTS, 0, fixed + Math.floor((n - fixed) * share));
+    if (s.u.Show > .001) { for (let i = 0; i < 8; i++) gl.disableVertexAttribArray(i); gl.useProgram(pic.p); bind(pic, [['q', 2, quad]]); set(pic.u, all); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); }
   };
   return { draw, ready: Promise.all([load('/img/pontos.webp'), load('/img/matheus.webp')]).then(([a, b]) => build(a, b)).catch(flat) };
 }
