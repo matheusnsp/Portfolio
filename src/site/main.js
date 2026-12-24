@@ -24,9 +24,11 @@ const S = {
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)], clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), root = document.documentElement, dlg = $('#sheet');
 const MOUSE = matchMedia('(hover:hover) and (pointer:fine)').matches, ease = x => x * x * (3 - 2 * x);
 if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; scrollTo(0, 0);
-let lang = (navigator.language || 'pt').startsWith('pt') ? 'pt' : 'en', at = 0, step = -1, job = -1, chosen = false;
+let lang = (navigator.language || 'pt').startsWith('pt') ? 'pt' : 'en', at = 0, step = -1, job = -1;
 try { lang = localStorage.getItem('mn-lang') || lang; } catch { /* sem armazenamento */ }
 const name = p => p.title[lang].replace(' — ', ', '), frame = p => p.logo ? ` logo${p.id === 'infra' ? ' uc' : ''}` : '';
+// tamanho das imagens: o navegador reserva o espaço e a página não pula quando elas carregam
+const SIZES = { netscan: [1107, 720], dash: [1309, 570], catia: [1600, 881], infra: [480, 480], inv: [400, 165] }, size = p => { const [w, h] = SIZES[p.id] || [1600, 1000]; return `width="${w}" height="${h}"`; };
 const words = t => t.split(' ').map((w, i) => `<span class="wd"><i style="--i:${i}">${w}</i></span>`).join(' ');
 const seen = new IntersectionObserver(l => l.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); seen.unobserve(e.target); } }), { rootMargin: '0px 0px -12%' });
 
@@ -39,7 +41,7 @@ const render = () => {
   $('#gates').innerHTML = s.gates.map(([a, b], k) => `<li style="--k:${k}"><b>${a}</b><span>${b}</span></li>`).join('');
   $('#picks').innerHTML = s.reqs.map((r, i) => `<button type="button" data-req="${i}">${r[0]}</button>`).join('');
   const all = PROJECTS.map((p, i) => ({ ...p, i }));
-  $('#lead').innerHTML = all.slice(0, 2).map(p => `<button type="button" class="big" data-open="${p.i}"><span class="pic"><img src="${p.img}" alt="" decoding="async"></span><span class="txt"><h3>${name(p)}</h3><span><p>${p.context[lang]}</p><span class="more">${s.open}</span></span></span></button>`).join('');
+  $('#lead').innerHTML = all.slice(0, 2).map(p => `<button type="button" class="big" data-open="${p.i}"><span class="pic"><img ${size(p)} src="${p.img}" alt="" decoding="async"></span><span class="txt"><h3>${name(p)}</h3><span><p>${p.context[lang]}</p><span class="more">${s.open}</span></span></span></button>`).join('');
   $('#list').innerHTML = all.slice(2).map(p => `<button type="button" class="item" data-open="${p.i}"><b>${name(p)}</b><span>${p.tag[lang]}</span><img src="${p.img}" alt=""></button>`).join('');
   $('#jobs').innerHTML = CHAPTERS.map(c => `<li><time>${c.when[lang].replace(' — ', s.to)}, ${c.place[lang]}</time><h3>${c.title[lang]}</h3><p>${c.text[lang]}</p></li>`).join('').replace(/, (Próximo capítulo|Next chapter)/, '');
   const tape = KIT.flatMap(g => g.items[lang]).filter(x => x.length < 18).slice(0, 16).map(x => `<span>${x}</span>`).join(''); $('#tape').innerHTML = tape + tape;
@@ -52,15 +54,15 @@ const show = i => {
   if (i === step) return; step = i; const [title, stop, text] = S[lang].reqs[i], h = $('#reqName');
   h.classList.remove('in'); h.innerHTML = words(title); h.offsetWidth; h.classList.add('in'); $('#verdict').textContent = text;
   $$('#gates li').forEach((g, k) => { g.className = k < stop ? 'past' : k === stop ? 'hit' : ''; if (stop === 5 && k === 4) g.className = 'past here'; });
-  $$('#picks button').forEach((b, k) => { b.setAttribute('aria-pressed', k === i); if (k === i && innerWidth <= 900) $('#picks').scrollTo({ left: b.offsetLeft - 20, behavior: 'smooth' }); });
+  $$('#picks button').forEach((b, k) => { b.setAttribute('aria-pressed', k === i); });
 };
 const sheet = i => {
   at = (i + PROJECTS.length) % PROJECTS.length; const p = PROJECTS[at], s = S[lang];
 const near = d => name(PROJECTS[(at + d + PROJECTS.length) % PROJECTS.length]);
   $('#sheet-body').innerHTML = `<div class="bar"><span>${at + 1} / ${PROJECTS.length}</span><button class="x" type="button" data-x aria-label="${s.close}">×</button></div>
-  <div class="head"><h3 id="sheet-title" tabindex="-1" autofocus>${name(p)}</h3><p>${p.tag[lang]}</p></div><div class="shot${frame(p)}"><img src="${p.img}" alt=""></div>
+  <div class="head"><h3 id="sheet-title" tabindex="-1" autofocus>${name(p)}</h3><p>${p.tag[lang]}</p></div><div class="shot${frame(p)}"><img ${size(p)} src="${p.img}" alt=""></div>
   <div class="body"><div class="tale"><p class="intro">${p.context[lang]}</p><section><h4>${s.did}</h4><ul>${p.did[lang].map(d => `<li>${d}</li>`).join('')}</ul></section><section><h4>${s.out}</h4><p>${p.outcome[lang]}</p></section></div>
-  <div class="facts"><section><h4>${s.role}</h4><p>${p.role[lang]}</p></section><section><h4>${s.stack}</h4><p>${p.stack.join(', ')}</p></section><section><h4>${s.links}</h4><p class="go">${p.links.map(l => `<a class="btn" href="${l.u}" target="_blank" rel="noopener">${l.l[lang]}</a>`).join('') || s.priv}</p></section></div></div>
+  <div class="facts"><section><h4>${s.role}</h4><p>${p.role[lang]}</p></section><section><h4>${s.stack}</h4><p>${p.stack.join(', ')}</p></section><section><h4>${s.links}</h4><p class="visit">${p.links.map(l => `<a class="btn" href="${l.u}" target="_blank" rel="noopener">${l.l[lang]}</a>`).join('') || s.priv}</p></section></div></div>
   <div class="foot"><button type="button" data-go="-1"><small>${s.prev}</small>${near(-1)}</button><button type="button" data-go="1"><small>${s.next}</small>${near(1)}</button></div>`; dlg.scrollTop = 0;
 };
 
@@ -75,7 +77,6 @@ const hide = () => { if (!dlg.open || dlg.classList.contains('bye')) return; dlg
 document.addEventListener('click', e => {
   const f = s => e.target.closest(s), o = f('[data-open]'), g = f('[data-go]'), r = f('[data-req]'), a = f('a[href^="#"]');
   if (a) { e.preventDefault(); go(a.hash === '#top' ? 0 : topOf($(a.hash))); }
-  else if (r && innerWidth <= 900) { chosen = true; show(+r.dataset.req); }
   else if (r) { const b = $('.flow'); go(topOf(b) + (b.offsetHeight - innerHeight) * (+r.dataset.req + .5) / 5); }
   else if (o) { peek(); sheet(+o.dataset.open); dlg.showModal(); history.pushState({ sheet: 1 }, ''); tint('#ffffff'); lenis?.stop(); root.style.overflow = 'hidden'; }
   else if (g) sheet(at + +g.dataset.go); else if (f('[data-x]')) shut();
@@ -96,12 +97,12 @@ if (MOUSE) {
 }
 
 /* direção da cena: lê a rolagem e decide forma, câmera e luz */
-const hero = $('.hero'), think = $('.thought'), flow = $('.flow'), path = $('.path'), foot = $('footer'), nav = $('nav'), say = $('.say'), face = $('.face'), rail = $('#jobs'), cv = $('#scene'), days = $$('.light');
-const u = { S: 0, A: 0, Cut: 9, Dim: 1, Show: 0, Low: .78, Gate: 0, Block: 1, Vert: 0, Arc: 0, Rect: [0, 0, 1, 1], Band: [0, 0, .1, 0], Globe: [0, 0, .7, 0], Spin: [0, 0], Mouse: [9, 9, 0] };
+const hero = $('.hero'), think = $('.thought'), flow = $('.flow'), path = $('.path'), foot = $('footer'), nav = $('nav'), say = $('.say'), face = $('.face'), rail = $('#jobs'), wall = $('.wall'), seal = $('#seal'), cv = $('#scene'), days = $$('.light');
+const u = { S: 0, A: 0, Cut: 9, Dim: 1, Lock: 0, Logo: [0, 0, .5], Show: 0, Low: .78, Gate: 0, Block: 1, Vert: 0, Arc: 0, Rect: [0, 0, 1, 1], Band: [0, 0, .1, 0], Globe: [0, 0, .7, 0], Spin: [0, 0], Mouse: [9, 9, 0] };
 let box = {}, bigs = [], jobs = [], gates = [], spans = [];
 const measure = () => {
   const y = scrollY, B = e => { const r = e.getBoundingClientRect(); return { e, top: r.top + y, height: r.height }; };
-  box = { hero: B(hero), think: B(think), flow: B(flow), path: B(path), foot: B(foot), big: B($('#big')), end: root.scrollHeight - innerHeight, w: innerWidth, h: innerHeight, c: $('#scene').clientHeight };
+  box = { hero: B(hero), think: B(think), flow: B(flow), path: B(path), foot: B(foot), big: B($('#big')), seal: B(seal), pin: flow.firstElementChild.offsetHeight, end: root.scrollHeight - innerHeight, w: innerWidth, h: innerHeight, c: $('#scene').clientHeight };
   box.days = days.map(B); bigs = $$('.big').map(B); jobs = $$('#jobs li').map(B); spans = [...$('#thought').children];
   const pic = face.getBoundingClientRect(); box.face = { top: pic.top + y, left: pic.left, width: pic.width, height: pic.height };
   box.room = [$('.path h2').getBoundingClientRect().bottom + y - box.path.top, rail.getBoundingClientRect().top + y - box.path.top]; box.card = jobs[1].e.offsetLeft - jobs[0].e.offsetLeft;
@@ -110,21 +111,22 @@ const measure = () => {
 const rel = b => { const top = b.top - scrollY; return { top, bottom: top + b.height, height: b.height }; };
 // só escreve no estilo quando o valor muda
 const memo = new WeakMap(), put = (e, k, v) => { let o = memo.get(e); if (!o) memo.set(e, o = {}); if (o[k] === v) return; o[k] = v; k[0] === '-' ? e.style.setProperty(k, v) : e.style[k] = v; };
-const now = { on: true, u }; let begun = 0, lens = 0, gate = null, spin = 149.13, arc = 0, glide = 0, since = 0;
+const now = { on: true, u }; let begun = 0, lens = 0, gate = null, spin = 149.13, arc = 0, glide = 0, lock = 0;
 const through = b => clamp((scrollY - b.top) / (b.height - box.h));
 let before = 0;
+const gather = (goal, soft) => { lock += (goal - lock) * soft(.1); u.Lock = lock; };
 const lit = r => r.top < box.h && r.bottom > 0;
 const turn = (goal, t, soft) => { arc += (goal - arc) * soft(.06); spin += (149.13 + 167.7 * ease(goal) - spin) * soft(.06); u.Arc = arc; u.Spin = [(spin + Math.sin(t / 4000) * 3 + (m.on ? m.tx * 4 : 0)) * Math.PI / 180, -(24 + 14 * Math.sin(Math.PI * clamp(arc))) * Math.PI / 180]; };
 const mark = i => { if (i !== job) { job = i; jobs.forEach((l, k) => l.e.classList.toggle('at', k === i)); } };
 
-// celular: a página rola sozinha, sem telas presas. A cena só acompanha, e o que precisa ficar alinhado rola junto com a seção.
+// celular: a página rola sozinha; só os controles ficam na tela enquanto o ataque desce com o dedo. A cena só acompanha, e o que precisa ficar alinhado rola junto com a seção.
 const stroll = (t, dt, soft) => {
   const w = box.w, vh = box.h, h = box.c, asp = w / h, X = v => (v / w * 2 - 1) * asp, Y = v => 1 - v / h * 2;
   const F = rel(box.flow), K = rel(box.path), E = rel(box.foot), T = rel(box.think), s = begun ? (t - begun) / 1000 : 0;
   bigs.forEach(b => { if (rel(b).top < vh * .88) b.e.classList.add('seen'); });
   const zone = E.top < vh ? 2 : K.top < vh ? 1 : 0; put(cv, 'position', zone ? 'absolute' : 'fixed'); put(cv, 'top', (zone === 2 ? box.end + innerHeight - h : zone ? box.path.top : 0) + 'px');
   now.on = !dlg.open && (scrollY < box.flow.top + box.flow.height || lit(K) || lit(E)); u.Vert = 1; u.Dim = .5; u.Show = 0; u.Mouse = [9, 9, 0]; u.A = clamp(s / 1.9);
-  if (zone === 2) { u.S = 4; return; }
+  if (zone === 2) { const q = rel(box.seal); u.S = 4; gather(clamp((vh * 1.05 - q.top) / q.height), soft); u.Logo = [0, Y(box.seal.top + q.height / 2 - (box.end + innerHeight - h)), q.height * .46 / h * 2]; return; }
   if (zone === 1) {
     u.S = 3; const i = rail.scrollLeft / box.card; mark(clamp(Math.round(i), 0, jobs.length - 1)); turn(clamp(i - .6), t, soft);
     const [a, b] = box.room; u.Globe = [0, Y((a + b) / 2), Math.min((b - a) * .47, w * .43) / h * 2, 0]; return;
@@ -136,9 +138,11 @@ const stroll = (t, dt, soft) => {
   const enter = clamp(1 - (F.top - vh * .05) / (vh * .75)), goal = enter > 0 ? 1 + enter : clamp((glide - .2) / .7) * .9999; u.S = Math.abs(goal - u.S) < .003 ? goal : u.S + (goal - u.S) * soft(.2);
   if (T.top < vh * .45) think.classList.add('lit');
   if (F.top < vh && F.bottom > 0) {
-    if (step < 0) show(0); since = F.top < vh * .4 && !chosen ? since + dt : 0; if (since > 3800) { since = 0; show((step + 1) % 5); }
-    const stop = S[lang].reqs[step][1], b = gates[Math.min(stop, 4)], to = -Y(b.top); gate = gate === null ? to : gate + (to - gate) * soft(.09); u.Gate = gate; u.Block += ((stop < 5) - u.Block) * soft(.07);
-    u.Band = [X(b.left + b.width * .5), -F.top / h * 2, b.width / h * .72, 0];
+    // a barreira desce com o dedo, de controle em controle; no fim, a matrícula legítima passa até o banco
+    const v = clamp(-F.top / (F.height - box.pin)) * 4.7, k = Math.min(3, Math.floor(v)), g = gates.map(x => x.top), y = v >= 3 ? g[3] : g[k] + (g[k + 1] - g[k]) * ease(clamp((v - k - .25) / .5));
+    show(v >= 3.6 ? 4 : Math.min(3, Math.round(v))); gate = gate === null ? y : gate + (y - gate) * soft(.3); u.Block += ((step < 4) - u.Block) * soft(.1);
+    put(wall, 'transform', `translate3d(0,${gate.toFixed(1)}px,0)`); put(wall, 'opacity', step < 4 ? '1' : '0');
+    const off = F.top > 0 ? F.top : Math.min(0, F.bottom - box.pin), b = gates[0]; u.Gate = -Y(gate); u.Band = [X(b.left + b.width * .5), -off / h * 2, b.width / h * .72, 0];
   }
 };
 
@@ -174,7 +178,8 @@ const direct = t => {
   if (K.top < innerHeight && K.bottom > 0) {
     mark(jobs.reduce((a, l, k) => rel(l).top < innerHeight * .5 ? k : a, -1)); turn(clamp((innerHeight * 1.15 - rel(jobs[2]).top) / (innerHeight * .8)), t, soft); u.Globe = [asp * .46, 0, Math.min(.8, asp * .5), 0];
   }
-  const f = soft(.14); m.x += (m.tx - m.x) * f; m.y += (m.ty - m.y) * f; lens += ((m.on && u.S < 1.05 && s > 3 ? 1 : 0) - lens) * soft(.08); u.Mouse = [m.x, m.y, lens];
+  if (E.top < innerHeight) { const q = rel(box.seal); gather(clamp((innerHeight - E.top) / innerHeight * 1.3 - .3), soft); u.Logo = [X(w - parseFloat(getComputedStyle(seal).right) - q.height / 2), Y(q.top + q.height / 2), q.height / h]; }
+  const f = soft(.14); m.x += (m.tx - m.x) * f; m.y += (m.ty - m.y) * f; lens += ((m.on && (u.S < 1.05 || u.S === 4) && s > 3 ? 1 : 0) - lens) * soft(.08); u.Mouse = [m.x, m.y, lens];
 };
 render(); measure();
 // mede de novo quando o conteúdo muda de tamanho; a barra do celular aparecendo ou sumindo não conta

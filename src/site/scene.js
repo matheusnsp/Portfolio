@@ -1,11 +1,11 @@
-// Uma cena só, do começo ao fim: retrato (0), tráfego (1), controles (2), globo (3) e planície (4).
+// Uma cena só, do começo ao fim: retrato (0), tráfego (1), controles (2), globo (3) e a marca da retícula (4).
 // Cada ponto sabe o lugar dele em todas as formas; `S` diz entre quais delas a página está.
 import { GLOBE } from './globe.js';
 
 const VERT = `
 precision highp float;
-attribute vec4 aP; attribute vec4 aC; attribute vec3 aG; attribute vec4 aR;
-uniform float T, S, A, Cut, Dim, Asp, Px, Gate, Block, Vert, Arc; uniform vec4 Rect, Band, Globe; uniform vec2 Spin; uniform vec3 Mouse;
+attribute vec4 aP; attribute vec4 aC; attribute vec3 aG; attribute vec4 aR; attribute vec3 aL;
+uniform float T, S, A, Cut, Dim, Lock, Asp, Px, Gate, Block, Vert, Arc; uniform vec4 Rect, Band, Globe; uniform vec2 Spin; uniform vec3 Mouse, Logo;
 varying vec4 vC;
 const vec3 ICE = vec3(.62,.74,1.), RED = vec3(1.,.40,.32);
 float ease(float x){ return x*x*(3.-2.*x); }
@@ -33,8 +33,10 @@ void form(float s, out vec3 p, out float z, out vec4 c){
     if(aP.w<0.){ bool on = aP.w>-1.5; z = on ? 1.8 : 1.6+2.2*fract(T*.6+aR.x); 
       c = on ? vec4(1.,1.,1., aR.x<Arc ? (g.z>-.25?1.:.15) : 0.) : vec4(1.,.95,.85, (g.z>0.?1.:0.)*(1.-fract(T*.6+aR.x)*.6)); }
   } else {
-    float d = aR.y, k = d*d; float x = (aR.x-.5)*2.;
-    p = vec3(x*Asp*(1.9-.7*k), -1.0+.72*k+sin(x*4.+T*.5+d*9.)*.07*(1.-k*.6)+sin(x*9.-T*.35+d*4.)*.025, 0.); z = 3.-2.*k; c = vec4(ICE,.75-.55*k);
+    // poeira que se junta na marca; uma parte pequena continua solta
+    float k = aR.y>.93 ? 0. : ease(clamp(Lock*1.7-aR.z*.7,0.,1.)); vec2 d = vec2(sin(T*.25+aR.x*40.),cos(T*.2+aR.w*40.));
+    p = mix(vec3((aR.x-.5)*2.6*Asp+d.x*.05,(aR.w-.5)*2.5+d.y*.05,(aR.z-.5)*1.2), vec3(Logo.xy+aL.xy*Logo.z+d*.0015,0.), k);
+    z = mix(1.5,2.2,k); c = vec4(mix(vec3(.93,.95,1.),vec3(1.,.62,.36),aL.z), mix(.22,.85,k));
   }
 }
 void main(){
@@ -76,11 +78,21 @@ export function Scene(canvas, get) {
   const buf = a => { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(a), gl.STATIC_DRAW); return b; };
   const load = src => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });
   const vec = (lon, lat, r = 1) => { lon *= Math.PI / 180; lat *= Math.PI / 180; return [Math.cos(lat) * Math.sin(lon) * r, Math.sin(lat) * r, Math.cos(lat) * Math.cos(lon) * r]; };
+  // a logo do site (public/logo.svg) desenhada num quadro pequeno; cada ponto sorteia um lugar dela
+  const stencil = () => {
+    const c = document.createElement('canvas'); c.width = c.height = 400; const x = c.getContext('2d', { willReadFrequently: true }), L = []; x.scale(2, 2);
+    for (const [path, width, cap, accent] of [['M22 62V22H62M138 22H178V62M178 138V178H138M62 178H22V138', 7, 'square', 0], ['M100 196V182M4 100H18M196 100H182', 4, 'square', 0], ['M100 4V18', 6, 'square', 1], ['M52 140V60L84 111.2L116 60V140M116 60L148 140V60', 12, 'round', 0]]) {
+      x.clearRect(0, 0, 200, 200); x.lineWidth = width; x.lineCap = cap; x.lineJoin = 'round'; x.stroke(new Path2D(path)); const d = x.getImageData(0, 0, 400, 400).data;
+      for (let i = 0; i < 160000; i++) if (d[i * 4 + 3] > 128) L.push([(i % 400) / 200 - 1, 1 - Math.floor(i / 400) / 200, accent]);
+    }
+    return L;
+  };
   const build = (small, photo) => {
     const W = innerWidth <= 900 ? 160 : 270, H = Math.round(W * small.height / small.width), c = document.createElement('canvas'); c.width = W; c.height = H;
     const x = c.getContext('2d'); x.drawImage(small, 0, 0, W, H); const d = x.getImageData(0, 0, W, H).data;
-    const raw = atob(GLOBE), land = new Int16Array(Uint8Array.from(raw, k => k.charCodeAt(0)).buffer), P = [], C = [], G = [], R = [], rnd = Math.random;
-    const add = (p, col, g) => { P.push(...p); C.push(...col); G.push(...g); R.push(rnd(), rnd(), rnd(), rnd()); };
+    const raw = atob(GLOBE), land = new Int16Array(Uint8Array.from(raw, k => k.charCodeAt(0)).buffer), P = [], C = [], G = [], R = [], Q = [], rnd = Math.random;
+    const mark = stencil();
+    const add = (p, col, g) => { P.push(...p); C.push(...col); G.push(...g); R.push(rnd(), rnd(), rnd(), rnd()); Q.push(...mark[Math.floor(rnd() * mark.length)]); };
     const dots = [];
     for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
       const k = (j * W + i) * 4, a = d[k + 3] / 255, r = d[k] / 255, g = d[k + 1] / 255, b = d[k + 2] / 255, l = .3 * r + .59 * g + .11 * b; if (a < .4 || rnd() > .7 + l) continue;
@@ -93,7 +105,7 @@ export function Scene(canvas, get) {
     const A = vec(149.13, -35.28), B = vec(-43.17, -22.9), w = Math.acos(A[0] * B[0] + A[1] * B[1] + A[2] * B[2]);
     for (let i = 0; i <= 420; i++) { const t = i / 420, s = 1 + .16 * Math.sin(Math.PI * t), g = A.map((v, k) => (Math.sin((1 - t) * w) * v + Math.sin(t * w) * B[k]) / Math.sin(w) * s); add([.5, .5, 0, -1], [1, 1, 1, 0], g); R[R.length - 4] = t; }
     for (const g of [A, B]) for (let i = 0; i < 4; i++) { add([.5, .5, 0, -2], [1, 1, 1, 0], g); R[R.length - 4] = i / 4; }
-    dots.forEach(d => add(...d)); n = P.length / 4; fixed = n - dots.length; bufs = [['aP', 4, buf(P)], ['aC', 4, buf(C)], ['aG', 3, buf(G)], ['aR', 4, buf(R)]]; quad = buf([0, 0, 1, 0, 0, 1, 1, 1]);
+    dots.forEach(d => add(...d)); n = P.length / 4; fixed = n - dots.length; bufs = [['aP', 4, buf(P)], ['aC', 4, buf(C)], ['aG', 3, buf(G)], ['aR', 4, buf(R)], ['aL', 3, buf(Q)]]; quad = buf([0, 0, 1, 0, 0, 1, 1, 1]);
     tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, photo);
     for (const [k, v] of [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, gl.LINEAR]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
   };
