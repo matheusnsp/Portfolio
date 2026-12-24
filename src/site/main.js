@@ -98,11 +98,11 @@ if (MOUSE) {
 
 /* direção da cena: lê a rolagem e decide forma, câmera e luz */
 const hero = $('.hero'), think = $('.thought'), flow = $('.flow'), path = $('.path'), foot = $('footer'), nav = $('nav'), say = $('.say'), face = $('.face'), rail = $('#jobs'), wall = $('.wall'), brief = $('.case'), seal = $('#seal'), cv = $('#scene'), days = $$('.light');
-const u = { S: 0, A: 0, Cut: 9, Dim: 1, Lock: 0, Logo: [0, 0, .5], Show: 0, Low: .78, Gate: 0, Block: 1, Vert: 0, Arc: 0, Rect: [0, 0, 1, 1], Band: [0, 0, .1, 0], Globe: [0, 0, .7, 0], Spin: [0, 0], Mouse: [9, 9, 0] };
+const u = { S: 0, A: 0, Cut: 9, Dim: 1, Lock: 0, Logo: [0, 0, .5], Show: 0, Low: .78, Gate: 0, Block: 1, Vert: 0, Arc: 0, Rect: [0, 0, 1, 1], Band: [0, 0, .1, 0], Ends: [-1, -1, 1, 1], Globe: [0, 0, .7, 0], Spin: [0, 0], Mouse: [9, 9, 0] };
 let box = {}, bigs = [], jobs = [], gates = [], spans = [];
 const measure = () => {
   const y = scrollY, B = e => { const r = e.getBoundingClientRect(); return { e, top: r.top + y, height: r.height }; };
-  box = { hero: B(hero), think: B(think), flow: B(flow), path: B(path), foot: B(foot), big: B($('#big')), seal: B(seal), pin: flow.firstElementChild.offsetHeight, end: root.scrollHeight - innerHeight, w: innerWidth, h: innerHeight, c: $('#scene').clientHeight };
+  box = { hero: B(hero), think: B(think), flow: B(flow), path: B(path), foot: B(foot), nav: nav.offsetHeight, big: B($('#big')), seal: B(seal), pin: flow.firstElementChild.offsetHeight, end: root.scrollHeight - innerHeight, w: innerWidth, h: innerHeight, c: $('#scene').clientHeight };
   box.days = days.map(B); bigs = $$('.big').map(B); jobs = $$('#jobs li').map(B); spans = [...$('#thought').children];
   const pic = face.getBoundingClientRect(); box.face = { top: pic.top + y, left: pic.left, width: pic.width, height: pic.height };
   box.room = [$('.path h2').getBoundingClientRect().bottom + y - box.path.top, rail.getBoundingClientRect().top + y - box.path.top]; box.card = jobs[1].e.offsetLeft - jobs[0].e.offsetLeft;
@@ -111,7 +111,7 @@ const measure = () => {
 const rel = b => { const top = b.top - scrollY; return { top, bottom: top + b.height, height: b.height }; };
 // só escreve no estilo quando o valor muda
 const memo = new WeakMap(), put = (e, k, v) => { let o = memo.get(e); if (!o) memo.set(e, o = {}); if (o[k] === v) return; o[k] = v; k[0] === '-' ? e.style.setProperty(k, v) : e.style[k] = v; };
-const now = { on: true, u }; let begun = 0, lens = 0, gate = null, spin = 149.13, arc = 0, glide = 0, lock = 0;
+const now = { on: true, u }; let begun = 0, lens = 0, gate = null, spin = 149.13, arc = 0, glide = 0, lock = 0, told = '', under = 0;
 const through = b => clamp((scrollY - b.top) / (b.height - box.h));
 let before = 0;
 const gather = (goal, soft) => { lock += (goal - lock) * soft(.1); u.Lock = lock; };
@@ -143,6 +143,9 @@ const stroll = (t, dt, soft) => {
     show(v >= 3.6 ? 4 : Math.min(3, Math.round(v))); gate = gate === null ? y : gate + (y - gate) * soft(.3); u.Block += ((step < 4) - u.Block) * soft(.1);
     put(wall, 'transform', `translate3d(0,${gate.toFixed(1)}px,0)`); put(wall, 'opacity', step < 4 ? '1' : '0');
     const off = F.top > 0 ? F.top : Math.min(0, F.bottom - box.pin), b = gates[0];
+    // o tráfego começa abaixo do texto e termina logo depois do banco
+    if (told !== $('#verdict').textContent) { told = $('#verdict').textContent; under = brief.offsetTop + brief.offsetHeight; }
+    u.Ends = [under + 6, Math.min(under + 50, g[0]), g[4] + 14, g[4] + 48].map(v => -Y(v));
     // ao soltar, o título some antes de chegar ao menu
     put(brief, 'opacity', clamp(1 + (F.bottom - box.pin) / 24).toFixed(2)); u.Gate = -Y(gate); u.Band = [X(b.left + b.width * .5), -off / h * 2, b.width / h * .72, 0];
   }
@@ -151,7 +154,7 @@ const stroll = (t, dt, soft) => {
 const direct = t => {
   // suavização pelo tempo: igual em telas de 60 e de 120 Hz
   const dt = Math.min(50, t - before || 16); before = t; const soft = k => 1 - Math.pow(1 - k, dt / 16.7);
-  nav.classList.toggle('day', box.days.some(d => { const r = rel(d); return r.top < 36 && r.bottom > 36; }));
+  nav.classList.toggle('day', box.days.some(d => { const r = rel(d); return r.top < box.nav / 2 && r.bottom > box.nav / 2; }));
   if (box.w <= 900) return stroll(t, dt, soft);
   const w = box.w, innerHeight = box.h, h = box.c, asp = w / h, X = v => (v / w * 2 - 1) * asp, Y = v => 1 - v / h * 2;
   put(cv, 'position', 'fixed'); put(cv, 'top', '0px'); put(brief, 'opacity', '1'); u.Cut = 9; u.Dim = 1; u.Vert = 0;

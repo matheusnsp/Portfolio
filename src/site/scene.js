@@ -5,7 +5,7 @@ import { GLOBE } from './globe.js';
 const VERT = `
 precision highp float;
 attribute vec4 aP; attribute vec4 aC; attribute vec3 aG; attribute vec4 aR; attribute vec3 aL;
-uniform float T, S, A, Cut, Dim, Lock, Asp, Px, Gate, Block, Vert, Arc; uniform vec4 Rect, Band, Globe; uniform vec2 Spin; uniform vec3 Mouse, Logo;
+uniform float T, S, A, Cut, Dim, Lock, Asp, Px, Gate, Block, Vert, Arc; uniform vec4 Rect, Band, Globe, Ends; uniform vec2 Spin; uniform vec3 Mouse, Logo;
 varying vec4 vC;
 const vec3 ICE = vec3(.62,.74,1.), RED = vec3(1.,.40,.32);
 float ease(float x){ return x*x*(3.-2.*x); }
@@ -25,7 +25,7 @@ void form(float s, out vec3 p, out float z, out vec4 c){
     float side = aR.w>.5?1.:-1.; w += side*hit*(.25+aR.z*.9)*(Vert>.5?.35:.55); m -= hit*.35*aR.w;
     p = Vert>.5 ? vec3(Band.x+w, Band.y-m, 0.) : vec3(m, Band.y+w, 0.); z = bad ? 1.75 : 1.2;
     c = vec4(bad ? mix(ICE,RED,Block) : ICE, bad ? .95*exp(-hit*3.2) : .26+.4*id);
-    if(Vert>.5) c.a *= smoothstep(-.44,-.26,m)*smoothstep(.60,.46,m);
+    if(Vert>.5) c.a *= smoothstep(Ends.x,Ends.y,m+hit*.35*aR.w)*(1.-smoothstep(Ends.z,Ends.w,m));
   } else if(s < 3.5){
     float sy = sin(Spin.x), cy = cos(Spin.x), sx = sin(Spin.y), cx = cos(Spin.y); vec3 g = aG;
     g = vec3(g.x*cy-g.z*sy, g.y, g.x*sy+g.z*cy); g = vec3(g.x, g.y*cx-g.z*sx, g.y*sx+g.z*cx);
