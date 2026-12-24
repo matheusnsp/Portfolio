@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="google" content="notranslate" />
   <meta name="robots" content="notranslate" />
-  <meta name="theme-color" content="#060709" />
+  <meta name="theme-color" content="#0d0e10" />
   <link rel="icon" href="/icons/favicon.ico" sizes="any" />
   <link rel="icon" type="image/svg+xml" href="/icons/favicon.svg" />
   <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png" />
@@ -17,142 +17,43 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-    <meta name="description" content="Matheus Neves: desenvolvedor full stack com foco em cibersegurança e IA. Projetos, trajetória e contato." />
+    <meta name="description" content="Matheus Neves, engenheiro de software em transição para SOC. Coordena infraestrutura e segurança na Cruz Vermelha Brasileira. Projetos, experiência e contato." />
     <meta property="og:type" content="website" />
     <meta property="og:title" content="Matheus Neves | Portfólio" />
-    <meta property="og:description" content="Matheus Neves: desenvolvedor full stack com foco em cibersegurança e IA. Projetos, trajetória e contato." />
+    <meta property="og:description" content="Matheus Neves, engenheiro de software em transição para SOC. Coordena infraestrutura e segurança na Cruz Vermelha Brasileira. Projetos, experiência e contato." />
     <meta property="og:url" content="https://www.matheusnsp.com.br/" />
     <meta property="og:image" content="https://www.matheusnsp.com.br/img/og.jpg" />
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,200..800&family=Geist:wght@300;400;500&family=Geist+Mono:wght@400;500&display=swap" />
-    <link rel="preload" as="image" href="/img/retrato.webp" type="image/webp" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400..900&display=swap" />
+    <link rel="preload" as="image" href="/img/matheus.webp" type="image/webp" />
     <title>Matheus Neves | Portfólio</title>
   </head>
-  <body>
-<canvas id="scene" aria-hidden="true"></canvas>
-<div class="vignette" aria-hidden="true"></div>
-<div class="grain" aria-hidden="true"></div>
-
-<div class="loader" id="loader" aria-hidden="true">
-  <div class="loader-top mono"><span style="display:flex;align-items:center;gap:12px"><svg viewBox="0 0 200 200" width="28" height="28" aria-hidden="true" style="display:block"><path d="M22 62V22H62M138 22H178V62M178 138V178H138M62 178H22V138" fill="none" stroke="currentColor" stroke-width="10" stroke-linecap="square"/><path d="M100 196V182M4 100H18M196 100H182" fill="none" stroke="currentColor" stroke-width="8" stroke-linecap="square" opacity=".55"/><path d="M100 4V18" fill="none" stroke="#E9A25A" stroke-width="8" stroke-linecap="square"/><path d="M52 140V60L84 111.2L116 60V140M116 60L148 140V60" fill="none" stroke="currentColor" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/></svg>Matheus Neves</span><span data-t="loader">Portfólio · 2026</span></div>
-  <div style="display:flex;flex-direction:column;gap:20px">
-    <div class="loader-count" id="count">000</div>
-    <div class="loader-bar"><i id="bar"></i></div>
-  </div>
-</div>
-
-<div class="cursor" id="cursor" aria-hidden="true"><div class="ring"><b data-t="view">Ver</b></div><div class="dot"></div></div>
-<div class="preview" id="preview" aria-hidden="true"><img alt=""></div>
-
-<nav class="nav">
-  <a href="#inicio" class="brand" data-link>Matheus Neves</a>
-  <ul>
-    <li><a href="#sobre" data-link data-t="nav_about">Sobre</a></li>
-    <li><a href="#trajetoria" data-link data-t="nav_journey">Trajetória</a></li>
-    <li><a href="#projetos" data-link data-t="nav_work">Projetos</a></li>
-    <li><a href="#contato" data-link data-t="nav_contact">Contato</a></li>
-  </ul>
-  <div class="nav-right">
-    <div class="status mono"><i></i><span data-t="available">Disponível</span></div>
-    <div class="lang" role="group" aria-label="Idioma / Language">
-      <button type="button" data-lang="pt" aria-pressed="true">PT</button>
-      <button type="button" data-lang="en" aria-pressed="false">EN</button>
-    </div>
-  </div>
-</nav>
-
-<main>
-  <section class="hero wrap" id="inicio">
-    <img class="hero-fallback" src="/img/retrato-particulas.jpg" alt="" aria-hidden="true" loading="lazy" decoding="async" />
-    <div class="hero-meta mono muted">
-      <div><span>Full stack</span><span data-t="m_sec">Cibersegurança</span><span data-t="m_ai">Inteligência artificial</span></div>
-      <div><span>Rio de Janeiro</span><span>22.90°S 43.17°W</span></div>
-    </div>
-    <h1 aria-label="Matheus Neves"><span class="line" data-split>Matheus</span><span class="line" data-split>Neves</span></h1>
-    <div class="hero-foot">
-      <p class="reveal" data-t="hero_p">Construo sistemas que as pessoas usam e protejo a infraestrutura que roda por trás deles.</p>
-      <div class="scroll-hint mono muted reveal"><span></span><b style="font-weight:400" data-t="scroll">Role para entrar</b></div>
-    </div>
-  </section>
-
-  <section class="about wrap" id="sobre">
-    <span class="mono muted sec-label" data-t="about">Sobre</span>
-    <p class="manifesto" id="manifesto"></p>
-    <div class="facts">
-      <div class="fact"><span class="mono muted" data-t="f1k">Formação</span><p data-t="f1">Engenharia de Software, University of Canberra. GPA 5,67/7.</p></div>
-      <div class="fact"><span class="mono muted" data-t="f2k">Idiomas</span><p data-t="f2">Português nativo. Inglês fluente, depois de 4 anos na Austrália.</p></div>
-      <div class="fact"><span class="mono muted" data-t="f3k">Certificações</span><p data-t="f3">Microsoft SC-900. CompTIA Security+ em andamento, previsão jan/2027.</p></div>
-      <div class="fact"><span class="mono muted" data-t="f4k">Como trabalho</span><p data-t="f4">Scrum, GitHub e comunicação clara. Curso de oratória no Clube da Fala.</p></div>
-    </div>
-  </section>
-
-  <section class="journey wrap" id="trajetoria">
-    <h2 data-t="journey">Trajetória</h2>
-    <div class="chapters">
-      <div class="ch-sticky">
-        <div class="ch-meta mono muted"><span id="ch-when"></span><span id="ch-coord"></span></div>
-        <div class="ch-place" id="ch-place"><span></span></div>
-        <div class="ch-progress"><i id="ch-bar"></i></div>
-      </div>
-      <div id="chapters"></div>
-    </div>
-  </section>
-
-  <section class="wrap">
-    <div class="stats">
-      <div class="stat"><b><span data-count="482">482</span></b><p data-t="s1">alunos cadastrados no sistema da escola da Cruz Vermelha, em produção.</p></div>
-      <div class="stat"><b data-t="s2v">4,2<small>s</small></b><p data-t="s2">de latência no robô De Niro, que antes respondia em 7,5s.</p></div>
-      <div class="stat"><b><span data-count="8">8</span></b><p data-t="s3">projetos, de sites para clientes a ferramentas de segurança.</p></div>
-    </div>
-  </section>
-
-  <section class="work wrap" id="projetos">
-    <div class="work-head">
-      <h2 data-t="work">Trabalhos selecionados</h2>
-      <div class="filters" id="filters" role="group"></div>
-    </div>
-    <p class="mono muted" style="margin:0 0 20px" data-t="work_hint">Clique num projeto para ver a história completa</p>
-    <div class="rows-wrap"><div class="rows" id="rows"></div></div>
-  </section>
-
-  <section class="toolkit wrap">
-    <h2 data-t="kit">Arsenal</h2>
-    <div class="kit" id="kit"></div>
-  </section>
-
-  <section class="contact wrap" id="contato">
-    <span class="mono muted" data-t="contact">Contato</span>
-    <p class="big" id="big"></p>
-    <div class="contact-row">
-      <button class="btn primary" id="copy" type="button" data-magnet>matheusn.dev@gmail.com <span aria-hidden="true">⧉</span></button>
-      <a class="btn" href="https://www.linkedin.com/in/matheusnsp" target="_blank" rel="noopener" data-magnet>LinkedIn ↗</a>
-      <a class="btn" href="https://github.com/matheusnsp" target="_blank" rel="noopener" data-magnet>GitHub ↗</a>
-      <a class="btn" id="cv" href="/cv-matheus-neves.pdf" target="_blank" rel="noopener" data-magnet><span data-t="cv">Currículo</span> ↗</a>
-      <span class="copied" id="copied" role="status"></span>
-    </div>
-  </section>
-
-  <div class="marquee" aria-hidden="true"><div>
-    <span>React</span><span>Node.js</span><span>Python</span><span>PostgreSQL</span><span>Linux</span><span>Active Directory</span><span>Wireshark</span><span>IAM</span><span>Supabase</span><span>Docker</span>
-    <span>React</span><span>Node.js</span><span>Python</span><span>PostgreSQL</span><span>Linux</span><span>Active Directory</span><span>Wireshark</span><span>IAM</span><span>Supabase</span><span>Docker</span>
-  </div></div>
-  <footer class="wrap mono muted"><span>© 2026 Matheus Neves</span><span data-t="made">Feito no Rio de Janeiro</span></footer>
+<body>
+<canvas id="scene" role="img" aria-label="Matheus Neves, de terno e óculos, sorrindo de braços cruzados"></canvas>
+<nav><a href="#top" class="me">Matheus Neves</a>
+  <span class="links"><a href="#work" data-t="work"></a><a href="#path" data-t="path"></a><a href="#skills" data-t="skills"></a><a href="#contact" data-t="contact"></a></span>
+  <a class="cv" data-cv target="_blank" rel="noopener" data-t="cv"></a><button id="lang" type="button"></button></nav>
+<main id="top">
+  <header class="hero"><div class="stage">
+    <div class="say"><h1 data-w="h1">Engenheiro de software em transição para SOC</h1><p data-t="lead">Projeto sistemas que estão em produção e cuido da rede, dos acessos e dos logs por trás deles. Hoje coordeno infraestrutura e segurança na Cruz Vermelha Brasileira.</p><dl id="now"></dl></div>
+  </div></header>
+  <section class="thought"><div class="stage"><p id="thought"></p></div></section>
+  <section class="flow" id="flow"><div class="stage">
+    <div class="case"><h2 id="reqName"></h2><p id="verdict"></p></div>
+    <ol id="gates"></ol>
+    <div class="picks" id="picks" role="group"></div>
+    <p class="note" data-t="flowNote"></p>
+  </div></section>
+  <section class="light" id="work"><div class="wrap"><h2 data-w="workTitle"></h2><div id="lead"></div><div id="list"></div></div></section>
+  <section class="path" id="path"><h2 data-w="pathTitle"></h2><ol id="jobs"></ol></section>
+  <section class="light" id="skills"><div class="tape" aria-hidden="true"><div id="tape"></div></div><div class="wrap"><h2 data-w="skillsTitle"></h2><div id="kit"></div></div></section>
+  <footer id="contact"><h2 id="big"></h2><p data-t="endText"></p>
+    <div class="row"><button class="btn" id="copy" type="button">matheusn.dev@gmail.com</button><a class="btn line" target="_blank" rel="noopener" href="https://www.linkedin.com/in/matheusnsp">LinkedIn</a><a class="btn line" target="_blank" rel="noopener" href="https://github.com/matheusnsp">GitHub</a><a class="btn line" data-cv target="_blank" rel="noopener" data-t="cv"></a></div><p id="said" role="status"></p></footer>
 </main>
-
-<div class="case" id="case" hidden role="dialog" aria-modal="true" aria-labelledby="case-title" data-lenis-prevent>
-  <div class="case-bar wrap">
-    <span class="mono muted" id="case-count"></span>
-    <div class="ctl">
-      <button class="icon-btn" type="button" id="case-prev" aria-label="Anterior">←</button>
-      <button class="icon-btn" type="button" id="case-next-top" aria-label="Próximo">→</button>
-      <button class="icon-btn" type="button" id="case-close"><span data-t="close">Fechar</span> ✕</button>
-    </div>
-  </div>
-  <div class="case-body wrap" id="case-body"></div>
-</div>
-
-    <script type="module" src="/src/site/main.js"></script>
-  </body>
+<div id="peek" aria-hidden="true"></div>
+<dialog id="sheet" aria-labelledby="sheet-title"><div id="sheet-body"></div></dialog>
+<script type="module" src="/src/site/main.js"></script>
+</body>
 </html>

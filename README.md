@@ -1,6 +1,6 @@
 # Portfólio · Matheus Neves
 
-Site pessoal de Matheus Neves, desenvolvedor full stack com foco em cibersegurança e IA.
+Site pessoal de Matheus Neves, engenheiro de software em transição para SOC.
 
 👉 **[www.matheusnsp.com.br](https://www.matheusnsp.com.br)**
 
@@ -10,21 +10,18 @@ Site pessoal de Matheus Neves, desenvolvedor full stack com foco em ciberseguran
 
 ## O que tem no site
 
-* **Retrato em partículas (WebGL):** a foto vira milhares de pontos que reagem ao mouse e se espalham em uma galáxia ao rolar a página
-* **Rolagem suave e animações por cena:** texto que acende palavra por palavra, contadores, linhas que se desenham
-* **Trajetória em capítulos:** Canberra → Robot De Niro → Cruz Vermelha → próximo capítulo
-* **7 projetos com estudo de caso:** cada projeto abre em tela cheia com contexto, o que foi feito, resultado, tecnologias e links (navegação por setas e teclado)
-* **PT / EN:** todo o conteúdo, o título da aba e o currículo trocam de idioma; a escolha fica salva no navegador
-* **Pensado para qualquer tela:** o retrato se ajusta do celular à tela ultralarga
-* **Instalável como app:** ícones e `site.webmanifest` para adicionar à tela inicial
-* **Acessível:** respeita `prefers-reduced-motion` (sem animações pesadas) e funciona por teclado
+* **Uma cena contínua em WebGL:** o retrato se desfaz em tráfego de rede, passa por controles de segurança e vira um globo que gira de Canberra ao Rio
+* **Demonstração de segurança:** cinco requisições e o controle do sistema da Cruz Vermelha que barra cada ataque
+* **8 projetos com estudo de caso:** contexto, o que foi feito, resultado, tecnologias e links
+* **PT / EN:** conteúdo, título da aba e currículo trocam de idioma
+* **Pensado para qualquer tela:** a cena se reorganiza no celular e reduz pontos e resolução em aparelhos lentos
+* **Instalável como app**, com ícones e `site.webmanifest`
 
 ## Tecnologias
 
-* **Vite** para desenvolvimento e build
-* **Three.js** para o retrato em partículas
-* **GSAP + ScrollTrigger** para as animações
+* **WebGL e GLSL** para a cena, sem biblioteca 3D
 * **Lenis** para a rolagem suave
+* **Vite** para desenvolvimento e build
 * HTML, CSS e JavaScript, sem framework
 * Hospedagem na **Vercel**
 
@@ -49,27 +46,18 @@ A Vercel publica sozinha a cada push na branch `main`. Não é preciso rodar nen
 
 | O quê | Onde |
 | --- | --- |
-| Textos em PT/EN (menu, sobre, números, contato) | objeto `T` em `src/site/main.js` |
-| Capítulos da trajetória | `CHAPTERS` em `src/site/main.js` |
-| Projetos e estudos de caso | `PROJECTS` em `src/site/main.js` |
-| Habilidades (seção Arsenal) | `KIT` em `src/site/main.js` |
-| Estrutura da página | `index.html` |
+| Textos em PT/EN | objeto `S` em `src/site/main.js` |
+| Trajetória, projetos e competências | `CHAPTERS`, `PROJECTS` e `KIT` em `src/site/data.js` |
+| Cena em WebGL | `src/site/scene.js` |
+| Estrutura da página e metatags | `index.html` |
 | Estilos | `src/site/style.css` |
-| Imagens dos projetos e retrato | `public/img/` |
-| Currículos e relatório | `public/cv-matheus-neves.pdf`, `public/resume-matheus-neves.pdf`, `public/A3_Report.pdf` |
+| Imagens | `public/img/` |
+| Currículos e relatório | `public/*.pdf` |
 | Logo, favicon e ícones de app | `public/logo.svg`, `public/icons/`, `public/site.webmanifest` |
 
-**Retrato:** `public/img/retrato.webp` é a foto já recortada, sem fundo e com a base do terno esmaecida. Para trocar a foto, gere uma imagem no mesmo formato (PNG/WebP com transparência, rosto no terço de cima).
+**Retrato:** `matheus.webp` é a foto nítida; `pontos.webp` é a mesma foto sem fundo, em 240 px, usada para gerar as partículas. As duas precisam ter o mesmo enquadramento.
 
-## Estrutura
-
-```
-index.html            página (conteúdo, metatags e ícones)
-src/site/main.js      retrato WebGL, animações, PT/EN, projetos
-src/site/style.css    estilos
-public/img/           retrato, prints dos projetos e imagem de compartilhamento
-public/icons/         favicon e ícones de app
-```
+**Versão anterior:** a versão com o retrato em galáxia está na branch `site-particulas`.
 
 O app React anterior continua em `src/App.jsx` e `src/_novo/` apenas como referência; ele não é mais usado pela página.
 
