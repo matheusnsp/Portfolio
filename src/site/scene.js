@@ -5,7 +5,7 @@ import { GLOBE } from './globe.js';
 const VERT = `
 precision highp float;
 attribute vec4 aP; attribute vec4 aC; attribute vec3 aG; attribute vec4 aR;
-uniform float T, S, A, Asp, Px, Gate, Block, Vert, Arc; uniform vec4 Rect, Band, Globe; uniform vec2 Spin; uniform vec3 Mouse;
+uniform float T, S, A, Cut, Dim, Asp, Px, Gate, Block, Vert, Arc; uniform vec4 Rect, Band, Globe; uniform vec2 Spin; uniform vec3 Mouse;
 varying vec4 vC;
 const vec3 ICE = vec3(.62,.74,1.), RED = vec3(1.,.40,.32);
 float ease(float x){ return x*x*(3.-2.*x); }
@@ -13,7 +13,7 @@ float ease(float x){ return x*x*(3.-2.*x); }
 void form(float s, out vec3 p, out float z, out vec4 c){
   float lane = floor(aR.y*46.)/46., pack = floor(aR.x*7.), id = fract(sin((lane*91.7+pack*17.3)*43.7)*917.3);
   if(s < .5){
-    p = vec3(Rect.x+(aP.x-.5)*Rect.z, Rect.y-(aP.y-.5)*Rect.w, aP.z*.25); z = 2.35*aP.w*Rect.w/2.3; c = aC;
+    p = vec3(Rect.x+(aP.x-.5)*Rect.z, Rect.y-(aP.y-.5)*Rect.w, aP.z*.25); z = 2.35*aP.w*Rect.w/2.3; c = aC; c.a *= 1.-smoothstep(Cut-.16,Cut,aP.y);
     p.xy += vec2(sin(T*.9+aR.z*40.),cos(T*.8+aR.w*40.))*.0025;
   } else if(s < 1.5){
     float v = .035+.075*fract(lane*13.7), y = (lane-.489)*2.;
@@ -25,7 +25,7 @@ void form(float s, out vec3 p, out float z, out vec4 c){
     float side = aR.w>.5?1.:-1.; w += side*hit*(.25+aR.z*.9)*(Vert>.5?.35:.55); m -= hit*.35*aR.w;
     p = Vert>.5 ? vec3(Band.x+w, Band.y-m, 0.) : vec3(m, Band.y+w, 0.); z = bad ? 1.75 : 1.2;
     c = vec4(bad ? mix(ICE,RED,Block) : ICE, bad ? .95*exp(-hit*3.2) : .26+.4*id);
-    if(Vert>.5) c.a *= smoothstep(-.44,-.26,m)*smoothstep(.72,.60,m);
+    if(Vert>.5) c.a *= smoothstep(-.44,-.26,m)*smoothstep(.60,.46,m);
   } else if(s < 3.5){
     float sy = sin(Spin.x), cy = cos(Spin.x), sx = sin(Spin.y), cx = cos(Spin.y); vec3 g = aG;
     g = vec3(g.x*cy-g.z*sy, g.y, g.x*sy+g.z*cy); g = vec3(g.x, g.y*cx-g.z*sx, g.y*sx+g.z*cx);
@@ -47,6 +47,7 @@ void main(){
   float a = ease(clamp(A*1.6-aR.z*.6,0.,1.)); 
   p = mix(vec3((aR.x-.5)*3.4*Asp,(aR.y-.5)*3.2,-1.2+aR.w*2.6), p, a); c.a *= smoothstep(0.,.35,A);
   vec2 m = p.xy-Mouse.xy; float r = length(m); float push = Mouse.z*smoothstep(.26,0.,r); p.xy += normalize(m+1e-4)*push*.10; p.z += push*.35;
+  c.a *= mix(1., Dim, smoothstep(.15,.6,S)*(1.-smoothstep(1.4,1.9,S)));
   if(tag>.5 && (S<2.6||S>3.4)) c.a = 0.;
   float w = 1./(1.-min(p.z,1.6)*.42);
   gl_Position = vec4(p.x*w/Asp, p.y*w, 0., 1.); gl_PointSize = c.a<.01 ? 0. : max(1.,z*w*Px); vC = c;

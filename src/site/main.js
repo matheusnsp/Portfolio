@@ -24,7 +24,7 @@ const S = {
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)], clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), root = document.documentElement, dlg = $('#sheet');
 const MOUSE = matchMedia('(hover:hover) and (pointer:fine)').matches, ease = x => x * x * (3 - 2 * x);
 if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; scrollTo(0, 0);
-let lang = (navigator.language || 'pt').startsWith('pt') ? 'pt' : 'en', at = 0, step = -1, job = -1;
+let lang = (navigator.language || 'pt').startsWith('pt') ? 'pt' : 'en', at = 0, step = -1, job = -1, chosen = false;
 try { lang = localStorage.getItem('mn-lang') || lang; } catch { /* sem armazenamento */ }
 const name = p => p.title[lang].replace(' — ', ', '), frame = p => p.logo ? ` logo${p.id === 'infra' ? ' uc' : ''}` : '';
 const words = t => t.split(' ').map((w, i) => `<span class="wd"><i style="--i:${i}">${w}</i></span>`).join(' ');
@@ -35,7 +35,7 @@ const render = () => {
   $$('[data-t]').forEach(e => { e.textContent = s[e.dataset.t]; }); $$('[data-w]').forEach(e => { e.setAttribute('aria-label', s[e.dataset.w]); e.innerHTML = words(s[e.dataset.w]); });
   $$('[data-cv]').forEach(e => { e.href = s.url; }); $('#lang').textContent = lang === 'pt' ? 'EN' : 'PT'; $('#lang').setAttribute('aria-label', s.sw);
   $('#now').innerHTML = s.now.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('');
-  $('#thought').innerHTML = s.thought.split(' ').map(w => `<span>${w}</span>`).join(' ');
+  $('#thought').innerHTML = s.thought.split(' ').map((w, i) => `<span style="--i:${i}">${w}</span>`).join(' ');
   $('#gates').innerHTML = s.gates.map(([a, b], k) => `<li style="--k:${k}"><b>${a}</b><span>${b}</span></li>`).join('');
   $('#picks').innerHTML = s.reqs.map((r, i) => `<button type="button" data-req="${i}">${r[0]}</button>`).join('');
   const all = PROJECTS.map((p, i) => ({ ...p, i }));
@@ -52,7 +52,7 @@ const show = i => {
   if (i === step) return; step = i; const [title, stop, text] = S[lang].reqs[i], h = $('#reqName');
   h.classList.remove('in'); h.innerHTML = words(title); h.offsetWidth; h.classList.add('in'); $('#verdict').textContent = text;
   $$('#gates li').forEach((g, k) => { g.className = k < stop ? 'past' : k === stop ? 'hit' : ''; if (stop === 5 && k === 4) g.className = 'past here'; });
-  $$('#picks button').forEach((b, k) => b.setAttribute('aria-pressed', k === i));
+  $$('#picks button').forEach((b, k) => { b.setAttribute('aria-pressed', k === i); if (k === i && innerWidth <= 900) $('#picks').scrollTo({ left: b.offsetLeft - 20, behavior: 'smooth' }); });
 };
 const sheet = i => {
   at = (i + PROJECTS.length) % PROJECTS.length; const p = PROJECTS[at], s = S[lang];
@@ -62,12 +62,13 @@ const sheet = i => {
 };
 
 /* rolagem suave; com "Reduzir movimento" a cena continua seguindo a rolagem, mas sem inércia */
-const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, lenis = !calm ? new Lenis({ lerp: .09 }) : null;
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, lenis = !calm && MOUSE ? new Lenis({ lerp: .09 }) : null;
 const go = y => lenis ? lenis.scrollTo(y, { duration: 1.5 }) : scrollTo({ top: y, behavior: 'smooth' }), topOf = e => e.getBoundingClientRect().top + scrollY;
 const shut = () => { if (!dlg.open || dlg.classList.contains('bye')) return; dlg.classList.add('bye'); setTimeout(() => { dlg.classList.remove('bye'); dlg.close(); }, 480); };
 document.addEventListener('click', e => {
   const f = s => e.target.closest(s), o = f('[data-open]'), g = f('[data-go]'), r = f('[data-req]'), a = f('a[href^="#"]');
   if (a) { e.preventDefault(); go(a.hash === '#top' ? 0 : topOf($(a.hash))); }
+  else if (r && innerWidth <= 900) { chosen = true; show(+r.dataset.req); }
   else if (r) { const b = $('.flow'); go(topOf(b) + (b.offsetHeight - innerHeight) * (+r.dataset.req + .5) / 5); }
   else if (o) { peek(); sheet(+o.dataset.open); dlg.showModal(); lenis?.stop(); root.style.overflow = 'hidden'; }
   else if (g) sheet(at + +g.dataset.go); else if (f('[data-x]')) shut();
@@ -88,57 +89,83 @@ if (MOUSE) {
 }
 
 /* direção da cena: lê a rolagem e decide forma, câmera e luz */
-const hero = $('.hero'), think = $('.thought'), flow = $('.flow'), path = $('.path'), foot = $('footer'), nav = $('nav'), say = $('.say'), days = $$('.light');
-const u = { S: 0, A: 0, Show: 0, Low: .78, Gate: 0, Block: 1, Vert: 0, Arc: 0, Rect: [0, 0, 1, 1], Band: [0, 0, .1, 0], Globe: [0, 0, .7, 0], Spin: [0, 0], Mouse: [9, 9, 0] };
+const hero = $('.hero'), think = $('.thought'), flow = $('.flow'), path = $('.path'), foot = $('footer'), nav = $('nav'), say = $('.say'), face = $('.face'), rail = $('#jobs'), cv = $('#scene'), days = $$('.light');
+const u = { S: 0, A: 0, Cut: 9, Dim: 1, Show: 0, Low: .78, Gate: 0, Block: 1, Vert: 0, Arc: 0, Rect: [0, 0, 1, 1], Band: [0, 0, .1, 0], Globe: [0, 0, .7, 0], Spin: [0, 0], Mouse: [9, 9, 0] };
 let box = {}, bigs = [], jobs = [], gates = [], spans = [];
 const measure = () => {
   const y = scrollY, B = e => { const r = e.getBoundingClientRect(); return { e, top: r.top + y, height: r.height }; };
   box = { hero: B(hero), think: B(think), flow: B(flow), path: B(path), foot: B(foot), big: B($('#big')), end: root.scrollHeight - innerHeight, w: innerWidth, h: innerHeight, c: $('#scene').clientHeight };
   box.days = days.map(B); bigs = $$('.big').map(B); jobs = $$('#jobs li').map(B); spans = [...$('#thought').children];
-  // no celular, retrato e globo ocupam o espaço que o texto deixa livre
-  box.nav = nav.offsetHeight; box.say = say.offsetTop; box.text = Math.min(...jobs.map(j => j.e.offsetTop));
+  const pic = face.getBoundingClientRect(); box.face = { top: pic.top + y, left: pic.left, width: pic.width, height: pic.height };
+  box.room = [$('.path h2').getBoundingClientRect().bottom + y - box.path.top, rail.getBoundingClientRect().top + y - box.path.top]; box.card = jobs[1].e.offsetLeft - jobs[0].e.offsetLeft;
   const st = flow.firstElementChild.getBoundingClientRect(); gates = $$('#gates li').map(g => { const r = g.getBoundingClientRect(); return { left: r.left, top: r.top - st.top, width: r.width, height: r.height }; });
 };
 const rel = b => { const top = b.top - scrollY; return { top, bottom: top + b.height, height: b.height }; };
 // só escreve no estilo quando o valor muda
 const memo = new WeakMap(), put = (e, k, v) => { let o = memo.get(e); if (!o) memo.set(e, o = {}); if (o[k] === v) return; o[k] = v; k[0] === '-' ? e.style.setProperty(k, v) : e.style[k] = v; };
-const now = { on: true, u }; let begun = 0, lens = 0, gate = null, spin = 149.13, arc = 0, glide = 0;
+const now = { on: true, u }; let begun = 0, lens = 0, gate = null, spin = 149.13, arc = 0, glide = 0, since = 0;
 const through = b => clamp((scrollY - b.top) / (b.height - box.h));
 let before = 0;
+const lit = r => r.top < box.h && r.bottom > 0;
+const turn = (goal, t, soft) => { arc += (goal - arc) * soft(.06); spin += (149.13 + 167.7 * ease(goal) - spin) * soft(.06); u.Arc = arc; u.Spin = [(spin + Math.sin(t / 4000) * 3 + (m.on ? m.tx * 4 : 0)) * Math.PI / 180, -(24 + 14 * Math.sin(Math.PI * clamp(arc))) * Math.PI / 180]; };
+const mark = i => { if (i !== job) { job = i; jobs.forEach((l, k) => l.e.classList.toggle('at', k === i)); } };
+
+// celular: a página rola sozinha, sem telas presas. A cena só acompanha, e o que precisa ficar alinhado rola junto com a seção.
+const stroll = (t, dt, soft) => {
+  const w = box.w, vh = box.h, h = box.c, asp = w / h, X = v => (v / w * 2 - 1) * asp, Y = v => 1 - v / h * 2;
+  const F = rel(box.flow), K = rel(box.path), E = rel(box.foot), T = rel(box.think), s = begun ? (t - begun) / 1000 : 0;
+  bigs.forEach(b => { if (rel(b).top < vh * .88) b.e.classList.add('seen'); });
+  const zone = E.top < vh ? 2 : K.top < vh ? 1 : 0; put(cv, 'position', zone ? 'absolute' : 'fixed'); put(cv, 'top', (zone === 2 ? box.end + innerHeight - h : zone ? box.path.top : 0) + 'px');
+  now.on = !dlg.open && (scrollY < box.flow.top + box.flow.height || lit(K) || lit(E)); u.Vert = 1; u.Dim = .5; u.Show = 0; u.Mouse = [9, 9, 0]; u.A = clamp(s / 1.9);
+  if (zone === 2) { u.S = 4; return; }
+  if (zone === 1) {
+    u.S = 3; const i = rail.scrollLeft / box.card; mark(clamp(Math.round(i), 0, jobs.length - 1)); turn(clamp(i - .6), t, soft);
+    const [a, b] = box.room; u.Globe = [0, Y((a + b) / 2), Math.min((b - a) * .47, w * .43) / h * 2, 0]; return;
+  }
+  // retrato: a foto é uma imagem da página; os pontos aparecem quando ela some
+  const f = box.face, pw = Math.max(f.width, f.height / 1.5024), ph = pw * 1.5024, top = f.top - (ph - f.height) * .2;
+  const p = clamp(scrollY / vh); glide += (p - glide) * soft(.2); put(face, 'opacity', (s > 1.5 ? 1 - clamp((glide - .1) / .3) : 0).toFixed(3)); face.classList.toggle('on', s > 1.5 && s < 2.9);
+  u.Cut = (f.top + f.height - top) / ph; u.Rect = [X(f.left + f.width / 2), Y(top + ph / 2 - scrollY), pw / h * 2, ph / h * 2];
+  const enter = clamp(1 - (F.top - vh * .05) / (vh * .75)), goal = enter > 0 ? 1 + enter : clamp((glide - .2) / .7) * .9999; u.S = Math.abs(goal - u.S) < .003 ? goal : u.S + (goal - u.S) * soft(.2);
+  if (T.top < vh * .45) think.classList.add('lit');
+  if (F.top < vh && F.bottom > 0) {
+    if (step < 0) show(0); since = F.top < vh * .4 && !chosen ? since + dt : 0; if (since > 3800) { since = 0; show((step + 1) % 5); }
+    const stop = S[lang].reqs[step][1], b = gates[Math.min(stop, 4)], to = -Y(b.top); gate = gate === null ? to : gate + (to - gate) * soft(.09); u.Gate = gate; u.Block += ((stop < 5) - u.Block) * soft(.07);
+    u.Band = [X(b.left + b.width * .5), -F.top / h * 2, b.width / h * .72, 0];
+  }
+};
+
 const direct = t => {
   // suavização pelo tempo: igual em telas de 60 e de 120 Hz
   const dt = Math.min(50, t - before || 16); before = t; const soft = k => 1 - Math.pow(1 - k, dt / 16.7);
-  const w = box.w, innerHeight = box.h, h = box.c, asp = w / h, tall = w <= 900, X = v => (v / w * 2 - 1) * asp, Y = v => 1 - v / h * 2;
-  put(nav, '--read', clamp(scrollY / box.end).toFixed(4));
   nav.classList.toggle('day', box.days.some(d => { const r = rel(d); return r.top < 36 && r.bottom > 36; }));
-  bigs.forEach(b => tall ? rel(b).top < innerHeight * .85 && b.e.classList.add('seen') : put(b.e, '--p', ease(clamp((innerHeight - rel(b).top) / (innerHeight * .75))).toFixed(3)));
+  if (box.w <= 900) return stroll(t, dt, soft);
+  const w = box.w, innerHeight = box.h, h = box.c, asp = w / h, X = v => (v / w * 2 - 1) * asp, Y = v => 1 - v / h * 2;
+  put(cv, 'position', 'fixed'); put(cv, 'top', '0px'); u.Cut = 9; u.Dim = 1; u.Vert = 0;
+  put(nav, '--read', clamp(scrollY / box.end).toFixed(4));
+  bigs.forEach(b => put(b.e, '--p', ease(clamp((innerHeight - rel(b).top) / (innerHeight * .75))).toFixed(3)));
   if (row) { const e = document.elementFromPoint(m.px, m.py); if (!e?.closest('.item')) peek(); }
-  // no toque a cena desliza até a posição do dedo, em vez de pular junto com ele
-  const real = through(box.hero); glide = tall ? glide + (real - glide) * soft(.16) : real;
-  const H = glide, F = rel(box.flow), K = rel(box.path), E = rel(box.foot);
+  const H = through(box.hero), F = rel(box.flow), K = rel(box.path), E = rel(box.foot);
   now.on = !dlg.open && !box.days.some(d => { const r = rel(d); return r.top <= 0 && r.bottom >= innerHeight; });
   // abertura: os pontos montam o rosto e a foto nítida assume
   const s = begun ? (t - begun) / 1000 : 0; u.A = clamp(s / 2.1); u.Show = ease(clamp((s - 1.5) / 1.3)) * (1 - clamp((H - .10) / .28));
-  const ph = tall ? Math.min(box.say / .8, w * 1.62) : h * 1.13, pw = ph * 1023 / 1537, cx = tall ? w / 2 : Math.max(w - pw * .5 - w * .015, w * .7), top = tall ? Math.max(0, box.say / .8 - ph) * .7 : 0; u.Low = tall ? .58 : .97;
-  u.Rect = [X(cx), Y(top + ph / 2), pw / h * 2, ph / h * 2];
-  const out = clamp((H - .12) / .4); put(say, 'opacity', (1 - out).toFixed(3)); if (!tall) put(say, 'transform', `translate3d(0,${(-out * 90).toFixed(1)}px,0)`); if (root.classList.contains('flat')) put($('#scene'), 'opacity', (1 - out).toFixed(3)); put(say, 'visibility', out >= 1 ? 'hidden' : 'visible');
+  const ph = h * 1.13, pw = ph * 1023 / 1537, cx = Math.max(w - pw * .5 - w * .015, w * .7); u.Low = .97;
+  u.Rect = [X(cx), Y(ph / 2), pw / h * 2, ph / h * 2];
+  const out = clamp((H - .12) / .4); put(say, 'opacity', (1 - out).toFixed(3)); put(say, 'transform', `translate3d(0,${(-out * 90).toFixed(1)}px,0)`); if (root.classList.contains('flat')) put(cv, 'opacity', (1 - out).toFixed(3)); put(say, 'visibility', out >= 1 ? 'hidden' : 'visible');
   // forma: retrato, tráfego, controles; depois o globo e a planície trocam escondidos atrás das seções claras
-  const was = u.S, toGates = clamp(1 - F.top / (innerHeight * .9)); u.S = E.top < innerHeight ? 4 : K.top < innerHeight ? 3 : F.top < innerHeight * .9 ? 1 + toGates * .9999 : clamp((H - .34) / .66) * .9999;
+  const toGates = clamp(1 - F.top / (innerHeight * .9)); u.S = E.top < innerHeight ? 4 : K.top < innerHeight ? 3 : F.top < innerHeight * .9 ? 1 + toGates * .9999 : clamp((H - .34) / .66) * .9999;
   if (F.top <= 0 && u.S < 2) u.S = 2;
-  if (tall && u.S <= 2 && was <= 2 && Math.abs(u.S - was) > .002) u.S = was + (u.S - was) * soft(.16);
   const R = through(box.think); spans.forEach((e, i) => put(e, 'opacity', (.13 + .87 * clamp(R * 1.45 * spans.length - i)).toFixed(2)));
   const r = rel(box.think); put(spans[0].parentNode, 'opacity', (clamp((innerHeight - r.top) / innerHeight * 2 - 1) * clamp((r.bottom - innerHeight * .35) / (innerHeight * .5))).toFixed(3));
   // controles: a posição vem dos próprios elementos da página
   if (F.top < innerHeight && F.bottom > 0) {
-    show(Math.min(4, Math.floor(through(box.flow) * 5))); const stop = S[lang].reqs[step][1], b = gates[Math.min(stop, 4)], mid = b.top + b.height / 2, off = F.top > 0 ? F.top : Math.min(0, F.bottom - innerHeight);
-    u.Vert = +tall; const goal = tall ? -Y(mid) : X(b.left); gate = gate === null ? goal : gate + (goal - gate) * soft(.09); u.Gate = gate; u.Block += ((stop < 5) - u.Block) * soft(.07);
-    u.Band = tall ? [X(b.width * .56), -off / h * 2, b.width / h * .72, 0] : [0, Y(mid + off), b.height / h * .8, 0];
+    show(Math.min(4, Math.floor(through(box.flow) * 5))); const stop = S[lang].reqs[step][1], b = gates[Math.min(stop, 4)], off = F.top > 0 ? F.top : Math.min(0, F.bottom - innerHeight);
+    const goal = X(b.left); gate = gate === null ? goal : gate + (goal - gate) * soft(.09); u.Gate = gate; u.Block += ((stop < 5) - u.Block) * soft(.07);
+    u.Band = [0, Y(b.top + b.height / 2 + off), b.height / h * .8, 0];
   }
   // globo: gira de Canberra ao Rio pelo Pacífico
   if (K.top < innerHeight && K.bottom > 0) {
-    const lap = through(box.path) * 6, i = tall ? Math.min(4, Math.floor(lap) - 1) : jobs.reduce((a, l, k) => rel(l).top < innerHeight * .5 ? k : a, -1); if (i !== job) { job = i; jobs.forEach((l, k) => l.e.classList.toggle('at', k === i)); path.classList.toggle('told', i >= 0); }
-    const rio = rel(jobs[2]), goal = tall ? clamp((lap - 2.5) / .8) : clamp((innerHeight * 1.15 - rio.top) / (innerHeight * .8)); arc += (goal - arc) * soft(.06); spin += (149.13 + 167.7 * ease(goal) - spin) * soft(.06);
-    u.Arc = arc; u.Spin = [(spin + Math.sin(t / 4000) * 3 + (m.on ? m.tx * 4 : 0)) * Math.PI / 180, -(24 + 14 * Math.sin(Math.PI * clamp(arc))) * Math.PI / 180]; const room = box.text - box.nav, rad = Math.min(room * .46, w * .43); u.Globe = tall ? [0, Y(box.nav + room / 2 + Math.min(0, K.bottom - innerHeight)), rad / h * 2, 0] : [asp * .46, 0, Math.min(.8, asp * .5), 0];
+    mark(jobs.reduce((a, l, k) => rel(l).top < innerHeight * .5 ? k : a, -1)); turn(clamp((innerHeight * 1.15 - rel(jobs[2]).top) / (innerHeight * .8)), t, soft); u.Globe = [asp * .46, 0, Math.min(.8, asp * .5), 0];
   }
   const f = soft(.14); m.x += (m.tx - m.x) * f; m.y += (m.ty - m.y) * f; lens += ((m.on && u.S < 1.05 && s > 3 ? 1 : 0) - lens) * soft(.08); u.Mouse = [m.x, m.y, lens];
 };
