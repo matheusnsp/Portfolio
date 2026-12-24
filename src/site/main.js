@@ -97,7 +97,7 @@ if (MOUSE) {
 }
 
 /* direção da cena: lê a rolagem e decide forma, câmera e luz */
-const hero = $('.hero'), think = $('.thought'), flow = $('.flow'), path = $('.path'), foot = $('footer'), nav = $('nav'), say = $('.say'), face = $('.face'), rail = $('#jobs'), wall = $('.wall'), seal = $('#seal'), cv = $('#scene'), days = $$('.light');
+const hero = $('.hero'), think = $('.thought'), flow = $('.flow'), path = $('.path'), foot = $('footer'), nav = $('nav'), say = $('.say'), face = $('.face'), rail = $('#jobs'), wall = $('.wall'), brief = $('.case'), seal = $('#seal'), cv = $('#scene'), days = $$('.light');
 const u = { S: 0, A: 0, Cut: 9, Dim: 1, Lock: 0, Logo: [0, 0, .5], Show: 0, Low: .78, Gate: 0, Block: 1, Vert: 0, Arc: 0, Rect: [0, 0, 1, 1], Band: [0, 0, .1, 0], Globe: [0, 0, .7, 0], Spin: [0, 0], Mouse: [9, 9, 0] };
 let box = {}, bigs = [], jobs = [], gates = [], spans = [];
 const measure = () => {
@@ -139,10 +139,12 @@ const stroll = (t, dt, soft) => {
   if (T.top < vh * .45) think.classList.add('lit');
   if (F.top < vh && F.bottom > 0) {
     // a barreira desce com o dedo, de controle em controle; no fim, a matrícula legítima passa até o banco
-    const v = clamp(-F.top / (F.height - box.pin)) * 4.7, k = Math.min(3, Math.floor(v)), g = gates.map(x => x.top), y = v >= 3 ? g[3] : g[k] + (g[k + 1] - g[k]) * ease(clamp((v - k - .25) / .5));
+    const v = clamp(-F.top / (F.height - box.pin)) * 5.4, k = Math.min(3, Math.floor(v)), g = gates.map(x => x.top), y = v >= 3 ? g[3] : g[k] + (g[k + 1] - g[k]) * ease(clamp((v - k - .25) / .5));
     show(v >= 3.6 ? 4 : Math.min(3, Math.round(v))); gate = gate === null ? y : gate + (y - gate) * soft(.3); u.Block += ((step < 4) - u.Block) * soft(.1);
     put(wall, 'transform', `translate3d(0,${gate.toFixed(1)}px,0)`); put(wall, 'opacity', step < 4 ? '1' : '0');
-    const off = F.top > 0 ? F.top : Math.min(0, F.bottom - box.pin), b = gates[0]; u.Gate = -Y(gate); u.Band = [X(b.left + b.width * .5), -off / h * 2, b.width / h * .72, 0];
+    const off = F.top > 0 ? F.top : Math.min(0, F.bottom - box.pin), b = gates[0];
+    // ao soltar, o título some antes de chegar ao menu
+    put(brief, 'opacity', clamp(1 + (F.bottom - box.pin) / 24).toFixed(2)); u.Gate = -Y(gate); u.Band = [X(b.left + b.width * .5), -off / h * 2, b.width / h * .72, 0];
   }
 };
 
@@ -152,7 +154,7 @@ const direct = t => {
   nav.classList.toggle('day', box.days.some(d => { const r = rel(d); return r.top < 36 && r.bottom > 36; }));
   if (box.w <= 900) return stroll(t, dt, soft);
   const w = box.w, innerHeight = box.h, h = box.c, asp = w / h, X = v => (v / w * 2 - 1) * asp, Y = v => 1 - v / h * 2;
-  put(cv, 'position', 'fixed'); put(cv, 'top', '0px'); u.Cut = 9; u.Dim = 1; u.Vert = 0;
+  put(cv, 'position', 'fixed'); put(cv, 'top', '0px'); put(brief, 'opacity', '1'); u.Cut = 9; u.Dim = 1; u.Vert = 0;
   put(nav, '--read', clamp(scrollY / box.end).toFixed(4));
   bigs.forEach(b => put(b.e, '--p', ease(clamp((innerHeight - rel(b).top) / (innerHeight * .75))).toFixed(3)));
   if (row) { const e = document.elementFromPoint(m.px, m.py); if (!e?.closest('.item')) peek(); }
@@ -183,7 +185,7 @@ const direct = t => {
 };
 render(); measure();
 // mede de novo quando o conteúdo muda de tamanho; a barra do celular aparecendo ou sumindo não conta
-let bw = innerWidth, bh = innerHeight; new ResizeObserver(measure).observe($('main'));
+let bw = innerWidth, bh = innerHeight; { const o = new ResizeObserver(measure); o.observe($('main')); o.observe(flow.firstElementChild); }
 addEventListener('resize', () => { if (MOUSE || innerWidth !== bw || Math.abs(innerHeight - bh) > 140) { bw = innerWidth; bh = innerHeight; measure(); } });
 document.addEventListener('pointerover', e => { if (MOUSE && e.pointerType === 'mouse') peek(e.target.closest('.item')); }); document.addEventListener('pointerleave', () => { m.on = 0; });
 const scene = Scene($('#scene'), () => now);
