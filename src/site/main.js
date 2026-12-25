@@ -44,7 +44,9 @@ const render = () => {
   $('#lead').innerHTML = all.slice(0, 2).map(p => `<button type="button" class="big" data-open="${p.i}"><span class="pic"><img ${size(p)} src="${p.img}" alt="" decoding="async"></span><span class="txt"><h3>${name(p)}</h3><span><p>${p.context[lang]}</p><span class="more">${s.open}</span></span></span></button>`).join('');
   $('#list').innerHTML = all.slice(2).map(p => `<button type="button" class="item" data-open="${p.i}"><b>${name(p)}</b><span>${p.tag[lang]}</span><img src="${p.img}" alt=""></button>`).join('');
   $('#jobs').innerHTML = CHAPTERS.map(c => `<li><time>${c.when[lang].replace(' — ', s.to)}, ${c.place[lang]}</time><h3>${c.title[lang]}</h3><p>${c.text[lang]}</p></li>`).join('').replace(/, (Próximo capítulo|Next chapter)/, '');
-  const tape = KIT.flatMap(g => g.items[lang]).filter(x => x.length < 18).slice(0, 16).map(x => `<span>${x}</span>`).join(''); $('#tape').innerHTML = tape + tape;
+  const tape = KIT.flatMap(g => g.items[lang]).filter(x => x.length < 18).slice(0, 16).map(x => `<span>${x}</span>`);
+  // em pedaços: uma camada única passaria do tamanho que o Safari consegue desenhar
+  const cuts = [0, 4, 8, 12].map(i => `<div>${tape.slice(i, i + 4).join('')}</div>`).join(''); $('#tape').innerHTML = cuts + cuts;
   $('#kit').innerHTML = KIT.map(g => `<div><h3>${g.k[lang]}</h3><ul>${g.items[lang].map((x, i) => `<li style="--i:${i}">${x}</li>`).join('')}</ul></div>`).join('');
   $('#big').setAttribute('aria-label', s.endTitle); $('#big').innerHTML = s.endTitle.split(' ').map(w => `<span style="white-space:nowrap" aria-hidden="true">${[...w].map(c => `<span class="c">${c}</span>`).join('')}</span>`).join(' ');
   $$('[data-w]:not(h1),#kit>div').forEach(e => seen.observe(e)); const was = step; step = job = -1; if (was >= 0) show(was); if (dlg.open) sheet(at);
@@ -101,6 +103,7 @@ const hero = $('.hero'), think = $('.thought'), flow = $('.flow'), path = $('.pa
 const u = { S: 0, A: 0, Cut: 9, Dim: 1, Lock: 0, Logo: [0, 0, .5], Show: 0, Low: .78, Gate: 0, Block: 1, Vert: 0, Arc: 0, Rect: [0, 0, 1, 1], Band: [0, 0, .1, 0], Ends: [-1, -1, 1, 1], Globe: [0, 0, .7, 0], Spin: [0, 0], Mouse: [9, 9, 0] };
 let box = {}, bigs = [], jobs = [], gates = [], spans = [];
 const measure = () => {
+  { const e = $('#tape'); e.style.setProperty('--run', `${-e.offsetWidth / 2 / parseFloat(getComputedStyle(e).fontSize)}em`); }
   const y = scrollY, B = e => { const r = e.getBoundingClientRect(); return { e, top: r.top + y, height: r.height }; };
   box = { hero: B(hero), think: B(think), flow: B(flow), path: B(path), foot: B(foot), nav: nav.offsetHeight, big: B($('#big')), seal: B(seal), pin: flow.firstElementChild.offsetHeight, end: root.scrollHeight - innerHeight, w: innerWidth, h: innerHeight, c: $('#scene').clientHeight };
   box.days = days.map(B); bigs = $$('.big').map(B); jobs = $$('#jobs li').map(B); spans = [...$('#thought').children];
@@ -155,6 +158,7 @@ const direct = t => {
   // suavização pelo tempo: igual em telas de 60 e de 120 Hz
   const dt = Math.min(50, t - before || 16); before = t; const soft = k => 1 - Math.pow(1 - k, dt / 16.7);
   nav.classList.toggle('day', box.days.some(d => { const r = rel(d); return r.top < box.nav / 2 && r.bottom > box.nav / 2; }));
+  nav.classList.toggle('dusk', rel(box.path).top < box.nav);
   if (box.w <= 900) return stroll(t, dt, soft);
   const w = box.w, innerHeight = box.h, h = box.c, asp = w / h, X = v => (v / w * 2 - 1) * asp, Y = v => 1 - v / h * 2;
   put(cv, 'position', 'fixed'); put(cv, 'top', '0px'); put(brief, 'opacity', '1'); u.Cut = 9; u.Dim = 1; u.Vert = 0;
@@ -181,14 +185,16 @@ const direct = t => {
   }
   // globo: gira de Canberra ao Rio pelo Pacífico
   if (K.top < innerHeight && K.bottom > 0) {
-    mark(jobs.reduce((a, l, k) => rel(l).top < innerHeight * .5 ? k : a, -1)); turn(clamp((innerHeight * 1.15 - rel(jobs[2]).top) / (innerHeight * .8)), t, soft); u.Globe = [asp * .46, 0, Math.min(.8, asp * .5), 0];
+    mark(jobs.reduce((a, l, k) => rel(l).top < innerHeight * .5 ? k : a, -1)); turn(clamp((innerHeight * 1.15 - rel(jobs[2]).top) / (innerHeight * .8)), t, soft); 
+    // entra e sai junto com a seção, sem ser cortado pelo branco
+    u.Globe = [asp * .46, -(K.top > 0 ? K.top : Math.min(0, K.bottom - innerHeight)) / h * 2, Math.min(.8, asp * .5), 0];
   }
   if (E.top < innerHeight) { const q = rel(box.seal); gather(clamp((innerHeight - E.top) / innerHeight * 1.3 - .3), soft); u.Logo = [X(w - parseFloat(getComputedStyle(seal).right) - q.height / 2), Y(q.top + q.height / 2), q.height / h]; }
   const f = soft(.14); m.x += (m.tx - m.x) * f; m.y += (m.ty - m.y) * f; lens += ((m.on && (u.S < 1.05 || u.S === 4) && s > 3 ? 1 : 0) - lens) * soft(.08); u.Mouse = [m.x, m.y, lens];
 };
 render(); measure();
 // mede de novo quando o conteúdo muda de tamanho; a barra do celular aparecendo ou sumindo não conta
-let bw = innerWidth, bh = innerHeight; { const o = new ResizeObserver(measure); o.observe($('main')); o.observe(flow.firstElementChild); }
+let bw = innerWidth, bh = innerHeight; { const o = new ResizeObserver(measure); o.observe($('main')); o.observe($('#tape')); o.observe(flow.firstElementChild); }
 addEventListener('resize', () => { if (MOUSE || innerWidth !== bw || Math.abs(innerHeight - bh) > 140) { bw = innerWidth; bh = innerHeight; measure(); } });
 document.addEventListener('pointerover', e => { if (MOUSE && e.pointerType === 'mouse') peek(e.target.closest('.item')); }); document.addEventListener('pointerleave', () => { m.on = 0; });
 const scene = Scene($('#scene'), () => now);
